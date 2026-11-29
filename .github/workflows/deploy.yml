@@ -3,8 +3,6 @@ name: Deploy to Hostinger
 on:
   push:
     branches: [master]
-  pull_request:
-    branches: [master]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -16,11 +14,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: hostinger-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  group: hostinger-${{ github.ref == 'refs/heads/master' && 'production' || github.ref }}
   cancel-in-progress: false
 
 jobs:
   build-and-deploy:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -31,44 +30,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: "22"
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
-
-      - name: Check project
-        run: npm run check
-
-      - name: Test archive validation
-        run: npm run exams:test
-
-      - name: Test task validation
-        run: npm run tasks:test
-
-      - name: Test deployment page cleanup
-        run: python3 -m unittest discover -s scripts -p 'test_deploy_pages.py'
-
-      - name: Install test browser
-        run: npx playwright install --with-deps chromium
-
-      - name: Build and test website
-        run: npm test
-
-      - name: Verify development homepage during checks and builds
-        run: npm run test:dev
+      - name: Run project checks
+        uses: ./.github/actions/check-project
 
       - name: Build website with production analytics
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && vars.PUBLIC_GA_MEASUREMENT_ID != ''
+        if: vars.PUBLIC_GA_MEASUREMENT_ID != ''
         env:
           PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}
         run: npm run build
 
       - name: Deploy to Hostinger
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
         env:
           HOSTINGER_HOST: ${{ secrets.HOSTINGER_HOST }}
           HOSTINGER_PORT: ${{ secrets.HOSTINGER_PORT }}

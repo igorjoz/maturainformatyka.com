@@ -1,0 +1,43 @@
+name: Check project
+description: Install dependencies, validate the project, and run the browser tests
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: "22"
+        cache: npm
+
+    - name: Install dependencies
+      shell: bash
+      run: npm ci --no-audit --no-fund
+
+    - name: Check project
+      shell: bash
+      run: npm run check
+
+    - name: Test archive validation
+      shell: bash
+      run: npm run exams:test
+
+    - name: Test task validation
+      shell: bash
+      run: npm run tasks:test
+
+    - name: Test deployment page cleanup
+      shell: bash
+      run: python3 -m unittest discover -s scripts -p 'test_deploy_pages.py'
+
+    - name: Install test browser
+      shell: bash
+      run: npx playwright install --with-deps chromium
+
+    - name: Build and test website
+      shell: bash
+      run: npm test
+
+    - name: Test the development server
+      shell: bash
+      run: npm run test:dev
