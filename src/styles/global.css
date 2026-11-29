@@ -283,6 +283,9 @@ a:hover .diagonal { transform: rotate(-45deg) translateX(3px); }
 .footer { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding-block: 26px; font-size: var(--text-label); color: var(--muted); }
 .footer a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
 .footer .arrow { width: 18px; }
+.footer-privacy { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.footer-privacy button { min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.footer-privacy a, .footer-privacy button { text-decoration: underline; text-underline-offset: 3px; }
 .page-end { position: absolute; width: 1px; height: 1px; bottom: 0; right: 0; pointer-events: none; }
 
 /* Ambient geometry stays behind content; animation never gates reading. */
