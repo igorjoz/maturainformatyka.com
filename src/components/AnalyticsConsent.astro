@@ -1,0 +1,89 @@
+---
+import { measurementId } from '../data/analytics';
+---
+
+{measurementId && (
+  <aside id="analytics-consent" class="analytics-consent" data-analytics-consent={measurementId} aria-labelledby="analytics-consent-title" hidden>
+    <h2 id="analytics-consent-title" tabindex="-1">Analityka strony</h2>
+    <p>
+      Za Twoją zgodą Google Analytics mierzy wizyty, kliknięcia pobrań i przejścia do kontaktu.
+      Swój wybór możesz zmienić w stopce. <a href="/polityka-prywatnosci/">Polityka prywatności</a>
+    </p>
+    <p data-analytics-consent-status hidden></p>
+    <div class="analytics-consent-actions">
+      <button type="button" data-analytics-choice="denied">Odrzuć analitykę</button>
+      <button type="button" data-analytics-choice="granted">Zezwól na analitykę</button>
+    </div>
+    <button class="analytics-consent-close" type="button" data-analytics-close hidden>Zamknij ustawienia</button>
+  </aside>
+)}
+
+{measurementId && (
+  <div data-analytics-loader transition:persist="analytics-loader" hidden></div>
+)}
+
+<script>
+  import '../scripts/analytics';
+</script>
+
+<style>
+  .analytics-consent {
+    position: fixed;
+    z-index: 60;
+    inset-inline-start: max(12px, env(safe-area-inset-left));
+    inset-block-end: max(12px, env(safe-area-inset-bottom));
+    width: min(29rem, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow: auto;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--shadow-lift);
+    font-size: var(--text-detail);
+  }
+
+  .analytics-consent h2 {
+    margin-bottom: 6px;
+    font-size: 1.125rem;
+  }
+
+  .analytics-consent a,
+  .analytics-consent-close {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .analytics-consent-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .analytics-consent-actions button {
+    flex: 1 0 max-content;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 1px solid var(--ink);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--ink);
+    font-weight: 750;
+    cursor: pointer;
+  }
+
+  .analytics-consent-actions button:hover {
+    background: var(--soft);
+  }
+
+  .analytics-consent-close {
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+</style>

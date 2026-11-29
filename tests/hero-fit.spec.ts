@@ -9,12 +9,13 @@ for(const [width,height] of [[1280,600],[1366,650],[1440,760],[1440,900],[1920,1
  const button=await page.locator('.hero-actions .button').boundingBox();const more=await page.locator('.hero-actions>.text-link').boundingBox();expect(more!.x).toBeGreaterThanOrEqual(button!.x+button!.width);expect(Math.abs(button!.y-more!.y)).toBeLessThan(16);expect(button!.height).toBeGreaterThanOrEqual(44);expect(more!.height).toBeGreaterThanOrEqual(44);
  expect(await page.locator('.hero-description').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
-test('footer retains its signature, motto, about link and personal link',async({page})=>{
+test('footer retains its signature and links to the privacy policy',async({page})=>{
  for(const path of ['/','/zadania/'+readdirSync('src/content/tasks')[0].replace('.md','')+'/',`/arkusze/${exams[0].slug}/`]){
   await page.goto(path);
   const footer=page.locator('footer');
   await expect(footer.locator('nav')).toHaveCount(0);
-  await expect(footer.locator('a')).toHaveCount(2);
+  await expect(footer.locator('a')).toHaveCount(3);
+  await expect(footer.getByRole('link',{name:'Polityka prywatności'})).toHaveAttribute('href','/polityka-prywatnosci/');
   await expect(footer.getByRole('link',{name:'O mnie',exact:true})).toHaveAttribute('href','/#o-mnie');
   const personal=footer.getByRole('link',{name:'Strona osobista'});
   await expect(personal).toBeVisible();

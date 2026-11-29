@@ -18,6 +18,6 @@ export default defineConfig({
     url: 'http://127.0.0.1:4323',
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { NODE_ENV: 'development', ASTRO_TELEMETRY_DISABLED: '1' },
+    env: { NODE_ENV: 'development', ASTRO_TELEMETRY_DISABLED: '1', PUBLIC_GA_MEASUREMENT_ID: 'G-TEST123' },
   },
 });

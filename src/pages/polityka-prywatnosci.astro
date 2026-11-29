@@ -1,0 +1,60 @@
+---
+import PublicationLayout from '../layouts/PublicationLayout.astro';
+import { measurementId } from '../data/analytics';
+import { site } from '../data/site';
+
+const title = 'Polityka prywatności';
+const canonical = '/polityka-prywatnosci/';
+---
+
+<PublicationLayout
+  title={title}
+  description="Informacje o prywatności, ustawieniach analityki, kontakcie i rezerwacji rozmowy."
+  canonical={canonical}
+  activeSection=""
+  showContact={false}
+  breadcrumbs={[{ name: 'Strona główna', path: '/' }, { name: title, path: canonical }]}
+>
+  <article class="privacy-policy">
+    <h1>{title}</h1>
+    <section aria-labelledby="administrator">
+      <h2 id="administrator">Administrator i kontakt</h2>
+      <p>Administratorem danych jest {site.name}. W sprawach prywatności możesz napisać na adres <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    </section>
+    {measurementId && (
+      <section aria-labelledby="analityka">
+        <h2 id="analityka">Analityka strony</h2>
+        <p>Za Twoją zgodą (art. 6 ust. 1 lit. a RODO) korzystam z Google Analytics 4 i Google Tag Managera, aby poznać źródła wizyt, popularność podstron i materiałów oraz liczbę kliknięć prowadzących do kontaktu lub rezerwacji.</p>
+        <p>Google otrzymuje informacje o urządzeniu i przeglądarce, przybliżonej lokalizacji, źródle wizyty i mierzonych zdarzeniach. Pliki cookie <code>_ga</code> i <code>_ga_*</code> pomagają rozróżniać przeglądarki i sesje przez maksymalnie 180 dni. Dane o użytkownikach i zdarzeniach w GA4 są przechowywane przez 2 miesiące. Zestawienia zbiorcze mogą pozostać dostępne dłużej.</p>
+        <p>Dostawcą analityki jest Google Ireland Limited. Google może przetwarzać dane poza Europejskim Obszarem Gospodarczym z zastosowaniem mechanizmów opisanych w <a href="https://business.safety.google/adsprocessorterms/">warunkach przetwarzania danych Google</a>.</p>
+        <p>Wybór dotyczący analityki zapisuję lokalnie w Twojej przeglądarce na 180 dni. Możesz go w każdej chwili zmienić w „Ustawieniach prywatności” w stopce. Cofnięcie zgody zatrzymuje dalszy pomiar i nie wpływa na zgodność wcześniejszego przetwarzania z prawem.</p>
+      </section>
+    )}
+    <section aria-labelledby="hosting">
+      <h2 id="hosting">Hosting</h2>
+      <p>Serwis działa na hostingu Hostinger. Przy otwieraniu strony dostawca obsługuje dane techniczne potrzebne do jej wyświetlenia, w tym adres IP i żądany adres. Podstawą jest uzasadniony interes polegający na utrzymaniu i zabezpieczeniu serwisu (art. 6 ust. 1 lit. f RODO).</p>
+    </section>
+    <section aria-labelledby="kontakt-rezerwacja">
+      <h2 id="kontakt-rezerwacja">Kontakt i rezerwacja</h2>
+      <p>Dane podane w korespondencji lub przy rezerwacji wykorzystuję do odpowiedzi i umówienia rozmowy. Podstawą przetwarzania są działania na Twoje żądanie przed ewentualną umową (art. 6 ust. 1 lit. b RODO) lub uzasadniony interes polegający na prowadzeniu korespondencji (art. 6 ust. 1 lit. f RODO). Dane przechowuję do zakończenia sprawy, a w razie potrzeby dłużej przez okres wymagany przepisami lub potrzebny do ustalenia, dochodzenia albo obrony roszczeń.</p>
+      <p>Na stronie głównej osadzony terminarz łączy się z Google, gdy przeglądarka ładuje sekcję rezerwacji. Wówczas Google może otrzymać adres IP i informacje o przeglądarce oraz używać własnych plików cookie. Dane wpisane w formularzu rezerwacyjnym trafiają do Google i do mnie w ramach obsługi spotkania. Szczegóły opisuje <a href="https://policies.google.com/privacy?hl=pl">polityka prywatności Google</a>. Termin możesz też uzgodnić e-mailem lub telefonicznie.</p>
+    </section>
+    <section aria-labelledby="przegladarka">
+      <h2 id="przegladarka">Ustawienia zapisane w przeglądarce</h2>
+      <p>Przewodnik maturalny zapisuje w pamięci przeglądarki Twój postęp i wybór ścieżki. Serwis zapamiętuje także zamknięcie powiadomienia o przewodniku. Możesz usunąć te ustawienia, czyszcząc dane witryny w przeglądarce.</p>
+    </section>
+    <section aria-labelledby="prawa">
+      <h2 id="prawa">Twoje prawa</h2>
+      <p>W zakresie przewidzianym przez RODO możesz poprosić o dostęp do danych, ich sprostowanie, usunięcie, ograniczenie przetwarzania lub przeniesienie. Możesz wnieść sprzeciw wobec przetwarzania opartego na uzasadnionym interesie oraz złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych.</p>
+    </section>
+  </article>
+</PublicationLayout>
+
+<style>
+  .privacy-policy { max-width: 72ch; }
+  .privacy-policy h1 { margin-bottom: 2rem; }
+  .privacy-policy section + section { margin-top: 1.75rem; }
+  .privacy-policy h2 { margin-bottom: .65rem; font-size: clamp(1.25rem, 3vw, 1.65rem); }
+  .privacy-policy p + p { margin-top: .75rem; }
+  .privacy-policy a { text-decoration: underline; text-underline-offset: 3px; }
+</style>

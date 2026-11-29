@@ -18,6 +18,12 @@ export default function Footer({
       <a href={personal}>
         Strona osobista <Arrow diagonal />
       </a>
+      <div className="footer-privacy">
+        <a href="/polityka-prywatnosci/">Polityka prywatności</a>
+        <button type="button" data-analytics-settings="" aria-controls="analytics-consent" aria-expanded="false" hidden>
+          Ustawienia prywatności
+        </button>
+      </div>
       <span className="page-end" data-page-end aria-hidden="true" />
     </footer>
   );

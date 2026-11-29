@@ -8,16 +8,17 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { ContactPanel } from '../components/Contact';
 import ContactEffects from '../components/ContactEffects.astro';
+import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import logo from '../assets/logo-book-code.png';
 import { site, introMeeting } from '../data/site';
 interface Props {
   title: string; description: string; canonical: string;
   breadcrumbs: { name: string; path: string }[];
-  activeSection?: string; guide?: boolean;
+  activeSection?: string; guide?: boolean; showContact?: boolean;
   article?: { author: string; publishedAt: string; updatedAt: string };
   toc?: { id: string; label: string }[];
 }
-const { title, description, canonical, breadcrumbs, activeSection = '/wiedza/', article, toc = [], guide = false } = Astro.props;
+const { title, description, canonical, breadcrumbs, activeSection = '/wiedza/', article, toc = [], guide = false, showContact = true } = Astro.props;
 const canonicalUrl = new URL(canonical, Astro.site).href;
 const socialImage = new URL('/images/knowledge-social.png', Astro.site).href;
 const schemas: Record<string, unknown>[] = [{ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: breadcrumbs.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.name, item: new URL(item.path, Astro.site).href })) }];
@@ -49,12 +50,13 @@ if (article) schemas.push({ '@context': 'https://schema.org', '@type': 'Article'
   </head>
   <body class:list={['publication-page', { 'publication-guide': guide }]}>
     <a class="publication-skip" href="#tresc">Przejdź do treści</a>
+    <AnalyticsConsent />
     <Header site={{ navigation: site.navigation }} logo={logo.src} home={false} activeSection={activeSection} client:load />
     <main id="tresc" class="container publication-main">
       <nav class="publication-breadcrumbs" aria-label="Ścieżka nawigacji"><ol>{breadcrumbs.map((item, index) => <li>{index === breadcrumbs.length - 1 ? <span aria-current="page">{item.name}</span> : <a href={item.path}>{item.name}</a>}</li>)}</ol></nav>
       {toc.length > 0 ? <div class="publication-reading-layout"><aside class="publication-toc"><details open><summary>Na tej stronie</summary><nav aria-label="Spis treści"><ol>{toc.map(item => <li><a href={`#${item.id}`}>{item.label}</a></li>)}</ol></nav></details></aside><div class="publication-reading-content"><slot /></div></div> : <slot />}
     </main>
-    <ContactPanel site={site} introMeeting={introMeeting} author={site.name} materials />
+    {showContact && <ContactPanel site={site} introMeeting={introMeeting} author={site.name} materials />}
     <ContactEffects />
     <Footer year={new Date().getFullYear()} name={site.name} personal={site.personal} />
   </body>

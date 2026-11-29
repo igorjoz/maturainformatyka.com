@@ -12,6 +12,7 @@ import '../styles/subjects.css';
 import '../styles/lesson-lab.css';
 import '../styles/refresh.css';
 import ContactEffects from '../components/ContactEffects.astro';
+import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import '../styles/archive.css';
 import '../styles/tasks.css';
 import '../styles/home.css';
@@ -55,6 +56,7 @@ const socialUrl = new URL(socialImage.src, Astro.site ?? Astro.url);
     <title>{site.title}</title>
   </head>
   <body>
+    <AnalyticsConsent />
     <Header site={{ navigation: site.navigation }} logo={logo.src} client:load />
     <main id="tresc">
       <Hero site={{ name: site.name, hero: site.hero, onlinePrice: site.onlinePrice }} introMeeting={{ duration: introMeeting.duration, format: introMeeting.format, costLabel: introMeeting.costLabel, cta: introMeeting.cta }} portraitImage={props.portraitImage} client:load />
