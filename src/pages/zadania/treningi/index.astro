@@ -1,0 +1,33 @@
+---
+import ArchiveLayout from '../../../layouts/ArchiveLayout.astro';
+import { trainings, trainingIndexPath, trainingPath } from '../../../data/training';
+import '../../../styles/training.css';
+
+const title = 'Treningi maturalne z informatyki';
+const description = 'Przećwicz SQL, arkusz kalkulacyjny i Pythona na zadaniach CKE z podpowiedziami. Zapisuj postęp w przeglądarce.';
+const breadcrumbs = [
+  { name: 'Strona główna', path: '/' },
+  { name: 'Zadania', path: '/zadania/' },
+  { name: 'Treningi', path: trainingIndexPath },
+];
+---
+<ArchiveLayout title={title} description={description} canonical={trainingIndexPath} breadcrumbs={breadcrumbs} activeSection="/zadania/">
+  <header class="archive-intro training-intro">
+    <h1>{title}</h1>
+    <p>Wybierz metodę, którą chcesz przećwiczyć. Zacznij od przykładu, a potem rozwiąż dwa zadania CKE.</p>
+  </header>
+  <ul class="training-cards" aria-label="Dostępne treningi">
+    {trainings.map(training => (
+      <li class="training-card" data-training-card={training.slug}>
+        <p class="training-label">{training.label}</p>
+        <h2>{training.title}</h2>
+        <p>{training.description}</p>
+        <a class="button button-secondary" href={trainingPath(training)} aria-label={`Rozpocznij trening: ${training.title}`} data-training-card-link>Rozpocznij</a>
+      </li>
+    ))}
+  </ul>
+</ArchiveLayout>
+
+<script>
+  import '../../../scripts/training';
+</script>

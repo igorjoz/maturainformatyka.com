@@ -1,8 +1,9 @@
 ---
 import ArchiveLayout from '../../layouts/ArchiveLayout.astro';
 import TaskCatalog from '../../components/TaskCatalog.astro';
+import { trainingIndexPath } from '../../data/training';
 ---
 <ArchiveLayout title="Zadania maturalne z informatyki według tematów" description="Ćwicz zadania z informatyki według tematów i trudności. Pełne polecenia, pliki wejściowe i oficjalne ocenianie — Formuła 2023." canonical="/zadania/" activeSection="/zadania/" catalogPage breadcrumbs={[{ name: 'Strona główna', path: '/' }, { name: 'Zadania', path: '/zadania/' }]}>
-  <header class="archive-intro catalog-intro"><h1>Zadania maturalne z informatyki</h1></header>
+  <header class="archive-intro catalog-intro"><h1>Zadania maturalne z informatyki</h1><p><a class="text-link" href={trainingIndexPath}>Zobacz ścieżki treningowe <span aria-hidden="true">→</span></a></p></header>
   <TaskCatalog />
 </ArchiveLayout>

@@ -16,6 +16,7 @@ COPY scripts/exam_archive.py ./scripts/exam_archive.py
 COPY scripts/task_catalog.py ./scripts/task_catalog.py
 COPY scripts/task_grading.py ./scripts/task_grading.py
 COPY scripts/task_practice.py ./scripts/task_practice.py
+COPY scripts/prepare-training-runtime.mjs ./scripts/prepare-training-runtime.mjs
 COPY docs/task-grading-inventory/ ./docs/task-grading-inventory/
 COPY docs/task-inventory/ ./docs/task-inventory/
 COPY docs/exam-import-report.json ./docs/exam-import-report.json

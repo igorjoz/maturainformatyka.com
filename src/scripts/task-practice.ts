@@ -2,18 +2,19 @@ import { onPageLoad } from './page-lifecycle';
 import type { PracticeField, TaskPractice } from '../data/task-practice';
 import { checkPractice } from '../data/practice-check';
 
-onPageLoad((signal) => {
-  const data = document.querySelector<HTMLScriptElement>('#task-practice-data');
-  const form = document.querySelector<HTMLFormElement>('[data-practice-form]');
+function mountPractice(exercise: HTMLElement, signal: AbortSignal) {
+  const data = exercise.querySelector<HTMLScriptElement>('[data-practice-data]');
+  const form = exercise.querySelector<HTMLFormElement>('[data-practice-form]');
   if (data && form) {
     const practice: TaskPractice = JSON.parse(data.textContent!);
-    const command = form.querySelector<HTMLElement>('#task-command-content')!;
+    const command = form.querySelector<HTMLElement>('[data-task-command]')!;
     const actions = form.querySelector<HTMLElement>('[data-practice-actions]')!;
     const status = actions.querySelector<HTMLElement>('[data-practice-status]')!;
     const confetti = actions.querySelector<HTMLElement>('[data-practice-confetti]')!;
-    const grading = document.querySelector<HTMLDetailsElement>('.task-grading')!;
+    const grading = exercise.querySelector<HTMLDetailsElement>('.task-grading')!;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const fields = practice.fields!;
+    const prefix = form.dataset.practicePrefix;
     const mounts = new Map<string, { target: HTMLElement; feedback: HTMLElement; inputs: HTMLInputElement[] }>();
     let lastSignature = '';
     let effectTimer: ReturnType<typeof setTimeout>;
@@ -27,20 +28,20 @@ onPageLoad((signal) => {
         const controls: HTMLInputElement[] = [];
         const feedback = document.createElement('span');
         feedback.className = 'practice-field-feedback';
-        feedback.id = `practice-feedback-${field.id}`;
+        feedback.id = `${prefix}-feedback-${field.id}`;
         feedback.hidden = true;
         target.classList.add('practice-field');
         const choice = field.kind === 'single' || field.kind === 'multiple';
         const hint = field.unordered ? 'Oddziel odpowiedzi średnikami; kolejność dowolna.' :
           field.kind === 'number' && field.base && field.base !== 10 ? `System liczbowy: ${field.base}.` : '';
         const hintNode = document.createElement('span');
-        hintNode.id = `practice-hint-${field.id}`;
+        hintNode.id = `${prefix}-hint-${field.id}`;
         hintNode.className = 'practice-field-hint';
         hintNode.textContent = hint;
         const inputFor = (type: string, suffix = '') => {
           const input = document.createElement('input');
           input.type = type;
-          input.id = `practice-${field.id}${suffix}`;
+          input.id = `${prefix}-${field.id}${suffix}`;
           input.name = field.id;
           input.autocomplete = 'off';
           input.setAttribute('aria-describedby', [feedback.id, hint ? hintNode.id : ''].filter(Boolean).join(' '));
@@ -122,6 +123,7 @@ onPageLoad((signal) => {
         lastSignature = signature;
         stopEffects();
         const result = checkPractice(practice, answers);
+        form.dispatchEvent(new Event('matura:practice-check', { bubbles: true }));
         inconsistent = result.inconsistent;
         for (const field of fields) {
           const state = result.fields[field.id];
@@ -178,5 +180,8 @@ onPageLoad((signal) => {
       signal.addEventListener('abort', stopEffects, { once: true });
     }
   }
+}
 
+onPageLoad(signal => {
+  document.querySelectorAll<HTMLElement>('[data-task-exercise]').forEach(exercise => mountPractice(exercise, signal));
 });

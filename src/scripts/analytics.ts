@@ -1,4 +1,5 @@
 import { onPageLoad } from './page-lifecycle';
+import type { TrainingEvent } from './training';
 
 const containerId = 'GTM-M75GZ5DM';
 const consentKey = 'matura:analytics-consent:v1';
@@ -127,6 +128,20 @@ function trackAnalytics() {
     const link = event.target.closest<HTMLAnchorElement>('a[href]');
     if (link) measureClick(link);
   }, { capture: true });
+
+  document.addEventListener('matura:training', event => {
+    if (!canMeasure() || !context || !(event instanceof CustomEvent) || !(event.target instanceof HTMLElement)) return;
+    const { id, action, task } = event.detail as TrainingEvent;
+    if (event.target.dataset.training !== id) return;
+    push({
+      event: 'matura_training',
+      ...context,
+      training_action: action,
+      training_id: id,
+      training_task: task,
+    });
+    event.preventDefault();
+  });
 
   onPageLoad(signal => {
     const panel = document.querySelector<HTMLElement>('[data-analytics-consent]');

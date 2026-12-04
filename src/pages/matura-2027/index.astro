@@ -4,9 +4,11 @@ import { exam2027 } from '../../data/matura-2027';
 import { studySections, studySkills, studyPaths, studyMapNote } from '../../data/study-skills';
 import { getTasks, taskPath } from '../../data/tasks';
 import topics from '../../data/task-topics.json';
+import { trainingPath, trainings } from '../../data/training';
 import { Code } from 'astro:components';
 import '../../styles/guide.css';
 const tasks = await getTasks();
+const trainingsBySkill = new Map(trainings.map(training => [training.skillId, training]));
 const taskMap = new Map(tasks.map(t => [t.id, t]));
 const skillMap = new Map(studySkills.map(s => [s.id, s]));
 if (skillMap.size !== studySkills.length) throw new Error('Duplicate study skill identifier');
@@ -73,6 +75,7 @@ const pythonExample = `with open("liczby.txt", encoding="utf-8") as file:\n    n
               <div class="guide-example"><span class="eyebrow">MAŁY PRZYKŁAD</span><p>{skill.example}</p></div>
               <div class="guide-skill-tips"><p><strong>Uważaj na</strong>{skill.pitfall}</p><p><strong>Sprawdź się</strong>{skill.check}</p></div>
               <p class="guide-requirement">Odniesienie do wymagań: <a href={skill.sourceUrl}>{skill.requirement} ↗</a></p>
+              {trainingsBySkill.has(skill.id) && <p><a class="text-link" href={trainingPath(trainingsBySkill.get(skill.id)!)}>Przejdź do treningu · {trainingsBySkill.get(skill.id)!.title} <span aria-hidden="true">→</span></a></p>}
               {skill.taskIds.length > 0 ? <ul class="guide-task-links">{skill.taskIds.map(id=>{const task=taskMap.get(id)!;return <li><a href={taskPath(task)}>{task.year} · zad. {task.number} — {task.title}<span aria-hidden="true"> ↗</span></a></li>})}</ul> : <p class="guide-gap">W obecnej bazie nie ma jeszcze dobranego ćwiczenia do tej umiejętności. Zacznij od przykładu powyżej.</p>}
               {skill.topicIds.map(id=><a class="guide-topic-link" href={`/zadania/tematy/${id}/`}>{topics.find(t=>t.id===id)!.name} →</a>)}
 

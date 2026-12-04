@@ -165,3 +165,6 @@ div.practice-field { margin-block:16px; }
 @keyframes practice-success { 0% { transform:scale(.96); } 65% { transform:scale(1.015); } 100% { transform:scale(1); } }
 @keyframes practice-shake { 20%,60% { translate:-4px 0; } 40%,80% { translate:4px 0; } }
 @media(prefers-reduced-motion:reduce) { .grading-chevron { transition:none; }.practice-success,.practice-shake .practice-input,.practice-shake .practice-choice:has(:checked),.practice-confetti i { animation:none!important; }.practice-confetti { display:none; } }
+
+.task-training-link { margin-top: 12px; }
+.catalog-intro > p { margin-top: 12px; }
