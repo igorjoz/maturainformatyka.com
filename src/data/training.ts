@@ -44,7 +44,7 @@ export const trainings: readonly Training[] = [
         taskId: 'informatyka-2026-maj-formula-2023-rozszerzona-8-2',
         tip: 'Sprawdź, czy umiesz wskazać osobno liczbę kobiet i mężczyzn.',
         sqlDataset: 'customers',
-        starter: 'SELECT IdKlienta, Plec\nFROM Klienci\nLIMIT 5;',
+        starter: 'SELECT IdKlienta, Plec\nFROM Klienci\nORDER BY IdKlienta\nLIMIT 5;',
       },
       {
         taskId: 'informatyka-2024-maj-formula-2023-rozszerzona-8-4',

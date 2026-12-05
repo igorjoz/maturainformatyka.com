@@ -171,14 +171,20 @@ test('SQL runs against the original data and example schema', async ({ page }) =
   const field = codeField(first);
   await expect(field).toHaveAccessibleName('Zapytanie SQL');
   await expect(field.locator('span').filter({ hasText: /^SELECT$/ })).toBeVisible();
+  expect(requests).toEqual([]);
+  const table = first.getByRole('table', { name: 'Wynik zapytania SQL' });
+  await expect(first.getByText('W zapytaniu startowym SQLite używa')).toContainText('SELECT TOP 5');
+  await first.getByRole('button', { name: 'Uruchom', exact: true }).click();
+  await expect(table.locator('tbody tr')).toHaveCount(5, { timeout: 15_000 });
+  const ids = await table.locator('tbody td:first-child').allTextContents();
+  expect(ids.map(Number)).toEqual(ids.map(Number).sort((a, b) => a - b));
+
   await field.fill('SELECT 1 WHERE TRUE;');
   await expect(field.locator('span').filter({ hasText: /^WHERE$/ })).toBeVisible();
-  expect(requests).toEqual([]);
   await runCode(first, `
     SELECT k.Plec, count(*) AS liczba
     FROM Klienci k LEFT JOIN Transakcje t ON k.IdKlienta = t.IdKlienta
     WHERE t.IdTransakcji IS NULL GROUP BY k.Plec ORDER BY k.Plec;`);
-  const table = first.getByRole('table', { name: 'Wynik zapytania SQL' });
   await expect(table.locator('tbody tr')).toHaveCount(2, { timeout: 15_000 });
   await expect(table.locator('tbody tr').nth(0).locator('td')).toHaveText(['K', sqlAnswers.variants[0].kobiety[0]]);
   await expect(table.locator('tbody tr').nth(1).locator('td')).toHaveText(['M', sqlAnswers.variants[0].mezczyzni[0]]);
@@ -192,6 +198,27 @@ test('SQL runs against the original data and example schema', async ({ page }) =
   await runCode(second, 'SELECT f.IdFotoradaru FROM Fotoradar f WHERE NOT EXISTS (SELECT 1 FROM Rejestr r WHERE r.IdFotoradaru = f.IdFotoradaru) ORDER BY 1;');
   await expect(second.locator('[data-editor-output] tbody td')).toHaveText(['2', '4']);
   await expect(second.getByRole('button', { name: 'Sprawdź', exact: true })).toHaveCount(0);
+});
+
+test('Python output fills its panel and long output scrolls within it', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(trainingPath(python) + '#zadanie-1');
+  const first = step(page, 1);
+  const panel = first.locator('[data-editor-output]');
+  const output = panel.locator('pre');
+
+  await runCode(first, 'print(42)');
+  await expect(output).toHaveText('42', { timeout: 45_000 });
+  await expect(output).toHaveCSS('margin-top', '0px');
+  await expect(output).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await runCode(first, 'print("x" * 800)\nfor i in range(40):\n    print(i)\nraise ValueError("próba")');
+  await expect(output).toContainText('ValueError: próba');
+  await expect(output).toHaveCSS('margin-top', '0px');
+  expect(await panel.evaluate(el => el.scrollHeight > el.clientHeight && el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test('Python reads both original task files, stops a loop, and can retry', async ({ page }) => {
@@ -271,6 +298,16 @@ test('without scripts, both tasks, downloads and native marking criteria are rea
   try {
     const page = await context.newPage();
     await page.goto(trainingPath(sql) + '#zadanie-2');
+    const example = page.locator('#przyklad');
+    const snippet = example.locator('.training-example > pre').first();
+    const keyword = snippet.locator('span').filter({ hasText: /^SELECT$/ });
+    await expect(keyword).toBeVisible();
+    const plainColor = await snippet.evaluate(el => getComputedStyle(el).color);
+    await expect(keyword).not.toHaveCSS('color', plainColor);
+    await expect(snippet).toHaveAttribute('tabindex', '0');
+    const dialects = example.getByRole('complementary', { name: 'SQLite i Microsoft Access' });
+    await expect(dialects.locator('pre[aria-labelledby="training-sqlite-example"]')).toContainText('LIMIT 5');
+    await expect(dialects.locator('pre[aria-labelledby="training-access-example"]')).toContainText('SELECT TOP 5');
     await expect(step(page, 1)).toBeVisible();
     await expect(step(page, 2)).toBeVisible();
     await step(page, 1).locator('[data-task-materials] summary').click();
