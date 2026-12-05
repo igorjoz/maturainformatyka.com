@@ -2,6 +2,9 @@
 .catalog-page .breadcrumbs ol { margin-bottom:12px; }
 .catalog-page .catalog-intro { max-width:none; margin:0 0 20px; }
 .catalog-page .catalog-intro h1 { font-size:32px; margin:0; }
+.catalog-intro-with-training { display:flex; flex-wrap:wrap; align-items:center; gap:8px 24px; }
+.catalog-intro-with-training h1 { flex:1 1 auto; min-width:0; }
+.catalog-intro-with-training .catalog-training-link { min-height:44px; min-width:0; padding:8px 14px; gap:8px; }
 .task-catalog-layout { display:grid; grid-template-columns:260px minmax(0,1fr); align-items:start; gap:24px; }
 .task-catalog-layout:has(>[data-task-filters][hidden]) { grid-template-columns:minmax(0,1fr); }
 .task-catalog-controls.task-filters { grid-template-columns:minmax(0,1fr); gap:16px; padding:0; background:transparent; border:0; border-radius:0; }

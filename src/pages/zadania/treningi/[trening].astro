@@ -1,0 +1,99 @@
+---
+import ArchiveLayout from '../../../layouts/ArchiveLayout.astro';
+import TaskExercise from '../../../components/TaskExercise.astro';
+import TrainingEditor from '../../../components/TrainingEditor.astro';
+import { trainingIndexPath, trainingPath } from '../../../data/training';
+import { getTrainingPages } from '../../../data/training-build';
+import '../../../styles/training.css';
+
+export async function getStaticPaths() {
+  return (await getTrainingPages()).map(training => ({ params: { trening: training.slug }, props: { training } }));
+}
+
+const { training } = Astro.props;
+const path = trainingPath(training);
+const title = `${training.title} · trening maturalny`;
+const breadcrumbs = [
+  { name: 'Strona główna', path: '/' },
+  { name: 'Zadania', path: '/zadania/' },
+  { name: 'Treningi', path: trainingIndexPath },
+  { name: training.title, path },
+];
+const steps = [
+  { id: 'przyklad', label: 'Przykład' },
+  { id: 'zadanie-1', label: 'Zadanie z podpowiedziami' },
+  { id: 'zadanie-2', label: 'Zadanie samodzielne' },
+  { id: 'podsumowanie', label: 'Podsumowanie' },
+];
+const tool = training.tool;
+---
+<ArchiveLayout title={title} description={training.description} canonical={path} breadcrumbs={breadcrumbs} activeSection="/zadania/">
+  <div class="training" data-training={training.slug}>
+    <header class="archive-intro training-intro">
+      <p class="training-label">{training.label}</p>
+      <h1>{training.title}</h1>
+      <p>{training.description}</p>
+    </header>
+    <nav class="training-plan" aria-label="Plan treningu">
+      <ol>
+        {steps.map(step => <li><a href={`#${step.id}`} data-training-go={step.id}>{step.label}</a></li>)}
+      </ol>
+      <p class="training-count" data-training-count role="status" hidden></p>
+    </nav>
+    <p class="training-storage" data-training-storage role="status" hidden>Przeglądarka nie zapisuje postępu. Zmiany są dostępne do zamknięcia lub przeładowania tej strony.</p>
+    <section class="training-step" id="przyklad" data-training-step aria-labelledby="przyklad-heading">
+      <h2 id="przyklad-heading" tabindex="-1">Przykład</h2>
+      <div class="training-example">
+        <p>{training.example.setup}</p>
+        {training.example.code && <pre tabindex="0"><code>{training.example.code}</code></pre>}
+        <p>{training.example.takeaway}</p>
+      </div>
+      <a class="button button-primary training-next" href="#zadanie-1" data-training-go="zadanie-1">Rozpocznij pierwsze zadanie <span aria-hidden="true">→</span></a>
+    </section>
+    {training.exercises.map(({ task, tip, starter, sqlDataset }, index) => {
+      const step = steps[index + 1];
+      const next = steps[index + 2];
+      return (
+        <section class="training-step" id={step.id} data-training-step aria-labelledby={`${step.id}-heading`}>
+          <p class="training-label">{step.label} · {task.year}, zad. {task.number}</p>
+          <h2 id={`${step.id}-heading`} tabindex="-1">{task.title}</h2>
+          <p class="training-task-tip">{tip}</p>
+          {index === 0 && <details class="training-hints">
+            <summary>Podpowiedź 1</summary>
+            <p>{training.hints[0]}</p>
+            <details>
+              <summary>Podpowiedź 2</summary>
+              <p>{training.hints[1]}</p>
+            </details>
+          </details>}
+          <TaskExercise task={task} allTasks={training.allTasks} instanceId={step.id}>
+            {tool !== 'spreadsheet' && <TrainingEditor slot="before-practice" id={step.id} tool={tool} task={task} starter={starter} sqlDataset={sqlDataset} />}
+          </TaskExercise>
+          <fieldset class="training-assessment" data-training-assessment hidden>
+            <legend>Po porównaniu rozwiązania z kryteriami CKE</legend>
+            <label><input type="checkbox" data-training-mark="done" /> Mam sprawdzone</label>
+            <label><input type="checkbox" data-training-mark="review" /> Do powtórki</label>
+          </fieldset>
+          <a class="button button-primary training-next" href={`#${next.id}`} data-training-go={next.id}>
+            {index === 0 ? 'Przejdź do zadania samodzielnego' : 'Przejdź do podsumowania'} <span aria-hidden="true">→</span>
+          </a>
+        </section>
+      );
+    })}
+    <section class="training-step" id="podsumowanie" data-training-step aria-labelledby="podsumowanie-heading">
+      <h2 id="podsumowanie-heading" tabindex="-1">Podsumowanie</h2>
+      <p>{training.review}</p>
+      <ul class="training-summary">
+        {training.exercises.map(({ task }, index) => {
+          const stepId = steps[index + 1].id;
+          return <li><a href={`#${stepId}`} data-training-go={stepId}>{task.title}</a><span data-training-summary={stepId} hidden></span></li>;
+        })}
+      </ul>
+      <a class="button button-secondary" href={trainingIndexPath}>Wróć do listy treningów</a>
+    </section>
+  </div>
+</ArchiveLayout>
+
+<script>
+  import '../../../scripts/training';
+</script>

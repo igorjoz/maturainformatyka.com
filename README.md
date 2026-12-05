@@ -2,7 +2,7 @@
 
 Website for Igor Józefowicz's computer science Matura tutoring, built with Astro, React, TypeScript, and custom CSS. Astro generates static HTML, optimized images, and metadata. React powers the interactive lesson examples and homepage sections.
 
-The site includes an exam archive (`/arkusze/`), a task catalog (`/zadania/`), a study guide (`/matura-2027/`), and a knowledge section (`/wiedza/`). Exam papers, marking guidelines, and task data are stored locally. Booking uses an embedded Google Calendar appointment page. The site has no custom backend or analytics.
+The site includes an exam archive (`/arkusze/`), a task catalog (`/zadania/`), a study guide (`/matura-2027/`), and a knowledge section (`/wiedza/`). Exam papers, marking guidelines, and task data are stored locally. Booking uses an embedded Google Calendar appointment page. The site has no custom backend. Google Analytics is optional and requires visitor consent.
 
 ## Development
 
@@ -160,6 +160,10 @@ A dry run reports transfers and removals without changing hosted files. Deployme
 The build validates both task content and practice models. Answers and marking criteria are rendered during the build; their content is excluded from the catalog search index.
 
 Maintenance documentation: [task catalog](docs/task-catalog.md), [marking criteria](docs/task-grading.md), and [interactive practice](docs/task-practice.md). The report commands generate local Markdown summaries in `.tools/task-reports/`. These outputs are derived from the source data and are not tracked.
+
+### Training paths
+
+`/zadania/treningi/` offers three guided sessions with two existing CKE subtasks each. The sessions save progress and review flags in browser storage. Python and SQLite run in workers after the learner requests execution. See [training maintenance and analytics](docs/task-practice.md#training-paths).
 
 ## Study guide and publications
 

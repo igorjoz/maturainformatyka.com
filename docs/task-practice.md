@@ -44,3 +44,17 @@ npm exec -- playwright test tests/practice.spec.ts
 Browser tests cover field placement and accepted answers across interactive tasks, plus alternative answers, empty input, corrections, reset, and behavior without JavaScript.
 
 `npm run practice:review` generates `.tools/task-reports/task-practice-report.md` with record modes, fields, and checking scope. The report is derived from the JSON records and is not tracked.
+
+## Training paths
+
+Edit `src/data/training.ts` to change the order, explanations, or prompts. Published tasks and their marking criteria are rendered through the same component as the standalone task pages. The build validates the links to tasks, topics, and guide skills. Each training stores its current step, self-assessed completion, and review flags in the browser.
+
+The Python runner loads original task files into a temporary in-memory filesystem and uses the Pyodide standard library. The SQL runner imports the CKE customer and transaction files into a temporary SQLite database. The radar exercise supplies a small example database tailored to the schema in the question. Work through the original CKE criteria for deliverables such as code, queries, and charts.
+
+`npm run dev` and `npm run build` copy the pinned Pyodide runtime into the public assets directory. The production build includes these assets and the SQLite WebAssembly binary. The workers load after the first run request. The runtime projects provide [Pyodide source](https://github.com/pyodide/pyodide/releases/tag/314.0.8) and [sql.js source and license](https://github.com/sql-js/sql.js/tree/v1.17.0).
+
+### Training analytics
+
+In the existing Google Tag Manager container, create Data Layer Variables for `training_action`, `training_id`, and `training_task`. Add a Custom Event trigger for `matura_training` and a GA4 Event tag with the same event name. Use the existing Google tag and map those three variables to the corresponding event parameters. Accept a null `training_task` when the action has no task context. Actions are `start`, `check`, and `complete`.
+
+Preview the container, open a training with analytics enabled, and confirm the three actions in Tag Assistant and GA4 DebugView. Repeat after declining consent in a fresh session and verify that the tag stays idle. Publish the container configuration and register the parameters as event-scoped custom dimensions if they are needed in GA4 reports. Compare start and complete by training and inspect checks by task number.

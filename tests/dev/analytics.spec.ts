@@ -124,3 +124,30 @@ test('mobile visitors can refuse or proceed to booking without analytics, and an
   expect(requests).toEqual([]);
   expect(await events(page)).toEqual([]);
 });
+
+test('training sends only consented actions and never sends the learner’s answer', async ({ page }) => {
+  await page.route(container, route => route.fulfill({ contentType: 'application/javascript', body: '' }));
+  await page.goto('/zadania/treningi/sql-rekordy-bez-pary/');
+  await page.getByRole('link', { name: 'Rozpocznij pierwsze zadanie' }).click();
+  await page.locator('#zadanie-1 [name="kobiety"]').fill('Wpis testowy');
+  await page.getByRole('button', { name: 'Sprawdź', exact: true }).click();
+  expect(await events(page)).toEqual([]);
+
+  await page.getByRole('button', { name: 'Zezwól na analitykę' }).click();
+  await page.getByRole('button', { name: 'Sprawdź', exact: true }).click();
+  await page.locator('#zadanie-1').getByRole('checkbox', { name: 'Mam sprawdzone' }).check();
+  await page.getByRole('link', { name: 'Przejdź do zadania samodzielnego' }).click();
+  const done = page.locator('#zadanie-2').getByRole('checkbox', { name: 'Mam sprawdzone' });
+  await done.check();
+  await done.uncheck();
+  await done.check();
+
+  const trainingEvents = (await events(page)).filter(event => event.event === 'matura_training');
+  expect(trainingEvents).toEqual([
+    expect.objectContaining({ training_action: 'start', training_id: 'sql-rekordy-bez-pary', training_task: 1 }),
+    expect.objectContaining({ training_action: 'check', training_id: 'sql-rekordy-bez-pary', training_task: 1 }),
+    expect.objectContaining({ training_action: 'complete', training_id: 'sql-rekordy-bez-pary', training_task: 2 }),
+  ]);
+  expect(JSON.stringify(trainingEvents)).not.toContain('Wpis testowy');
+  expect(JSON.stringify(trainingEvents)).not.toContain('#zadanie');
+});

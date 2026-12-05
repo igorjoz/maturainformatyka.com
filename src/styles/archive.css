@@ -1,10 +1,9 @@
 .archive-main { padding-block: 28px 80px; }
-.desktop-nav a[aria-current="page"] { color: var(--accent); }
-.desktop-nav a[aria-current="page"]::after { transform: scaleX(1); }
 .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 40px; font-size: var(--text-detail); color: var(--muted); }
 .breadcrumbs li + li::before { content: '/'; margin-right: 8px; color: var(--sage); }
 .breadcrumbs a, .archive-source a { text-decoration: underline; text-underline-offset: 4px; }
 .archive-intro { max-width: 850px; margin-block: 32px 40px; }
+.archive-main > .archive-intro:first-child { margin-block-start: 0; }
 .archive-intro h1 { margin-block: 20px 24px; font-size: clamp(2.4rem, 5vw, 4rem); letter-spacing: -.045em; }
 .archive-intro h1 span { color: var(--sage); }
 .archive-intro > p:not(.eyebrow) { margin-top: 16px; font-size: 1.0625rem; }

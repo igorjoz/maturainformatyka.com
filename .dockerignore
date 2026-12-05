@@ -23,3 +23,5 @@
 !docs/task-grading-inventory/**
 
 !scripts/task_practice.py
+
+public/runtime/pyodide/

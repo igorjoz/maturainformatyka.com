@@ -44,3 +44,5 @@ __pycache__/
 *.pyc
 test-results-dev/
 test-results-practice/
+
+/public/runtime/pyodide/
