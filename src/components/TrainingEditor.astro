@@ -20,11 +20,17 @@ const files = task.entry.data.dataFiles.map(name => ({
   {tool === 'python' && <p>W edytorze masz dostęp do plików <code>{files.map(file => file.name).join(', ')}</code>. Użyj <code>print()</code>, żeby wyświetlić wynik.</p>}
   {sqlDataset === 'customers' && <p>W edytorze są tabele <code>Klienci</code> i <code>Transakcje</code> z danymi CKE. Nazwy kolumn znajdziesz w poleceniu i nagłówkach plików.</p>}
   {sqlDataset === 'cameras' && <p>Baza przykładowa zawiera tabele <code>Fotoradar(IdFotoradaru, Miejscowosc, DozwolonaPredkosc)</code> i <code>Rejestr(IdZdarzenia, IdFotoradaru)</code>. Wykroczenia zapisano dla fotoradarów 1 i 3, w tym dwa dla fotoradaru 1.</p>}
-  <label for={`${id}-code`}>{tool === 'python' ? 'Kod programu' : 'Zapytanie SQL'}</label>
+  <label id={`${id}-code-label`} for={`${id}-code`}>{tool === 'python' ? 'Kod programu' : 'Zapytanie SQL'}</label>
   <textarea id={`${id}-code`} rows="7" maxlength="20000" spellcheck="false" autocapitalize="off" autocomplete="off" data-editor-code>{starter ?? ''}</textarea>
+  <div data-editor-surface hidden></div>
+  <div class="training-editor-indent" data-editor-indent hidden>
+    <button class="button button-secondary" type="button" data-editor-indent-more>Zwiększ wcięcie</button>
+    <button class="button button-secondary" type="button" data-editor-indent-less>Zmniejsz wcięcie</button>
+  </div>
+  <p id={`${id}-code-help`} class="training-editor-help" data-editor-help hidden>Tab zwiększa wcięcie, Shift+Tab je zmniejsza. Naciśnij Esc, a potem Tab, aby przejść dalej.</p>
   <div class="training-editor-actions">
-    <button class="button button-secondary" type="button" data-editor-run>Uruchom</button>
-    <button class="text-link" type="button" data-editor-stop disabled>Przerwij</button>
+    <button class="button" type="button" data-editor-run>Uruchom</button>
+    <button class="button" type="button" data-editor-stop disabled>Przerwij</button>
   </div>
   <p data-editor-status role="status"></p>
   <div class="training-editor-output" data-editor-output hidden></div>

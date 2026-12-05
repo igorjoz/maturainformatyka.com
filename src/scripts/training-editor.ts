@@ -1,4 +1,5 @@
 import type { EditorReply, EditorRequest } from './training-runtime';
+import type { mountCodeEditor } from './training-code-editor';
 
 const executionTimeout = 10_000;
 const loadTimeout = 45_000;
@@ -29,7 +30,7 @@ export function mountTrainingEditor(editor: HTMLElement, signal: AbortSignal) {
     const notice = document.createElement('p');
     notice.textContent = unavailable;
     editor.after(notice);
-    return () => {};
+    return;
   }
 
   const code = editor.querySelector<HTMLTextAreaElement>('[data-editor-code]')!;
@@ -40,9 +41,39 @@ export function mountTrainingEditor(editor: HTMLElement, signal: AbortSignal) {
   const tool = editor.dataset.trainingEditor;
   const files: EditorRequest['files'] = JSON.parse(editor.dataset.editorFiles ?? '[]');
   const dataset = editor.dataset.sqlDataset as EditorRequest['dataset'];
+  let codeEditor: ReturnType<typeof mountCodeEditor> | undefined;
+  let enhancementRequested = false;
   let worker: Worker | undefined;
   let timer: ReturnType<typeof setTimeout>;
   let running = false;
+
+  async function enhance() {
+    const [{ mountCodeEditor }, language] = await Promise.all([
+      import('./training-code-editor'),
+      tool === 'sql'
+        ? import('@codemirror/lang-sql').then(({ sql, SQLite }) => sql({ dialect: SQLite }))
+        : import('@codemirror/lang-python').then(({ python }) => python()),
+    ]);
+
+    function mount() {
+      if (!signal.aborted) codeEditor = mountCodeEditor(editor, code, language, signal);
+    }
+
+    if (signal.aborted) return;
+    if (document.activeElement === code) {
+      code.addEventListener('blur', mount, { once: true, signal });
+    } else {
+      mount();
+    }
+  }
+
+  function show() {
+    if (enhancementRequested) return;
+    enhancementRequested = true;
+    void enhance().catch(() => {
+      // The native field and runtime are still available if the editor bundle fails to load.
+    });
+  }
 
   function terminate() {
     worker?.terminate();
@@ -97,9 +128,10 @@ export function mountTrainingEditor(editor: HTMLElement, signal: AbortSignal) {
     if (running) return;
     output.hidden = true;
     output.replaceChildren();
-    if (!code.value.trim()) {
+    const source = codeEditor?.read() ?? code.value;
+    if (!source.trim()) {
       status.textContent = tool === 'sql' ? 'Wpisz zapytanie SQL.' : 'Wpisz kod programu.';
-      code.focus();
+      (codeEditor ?? code).focus();
       return;
     }
 
@@ -116,11 +148,14 @@ export function mountTrainingEditor(editor: HTMLElement, signal: AbortSignal) {
         if (worker === current) showResult(event.data);
       };
       current.onerror = () => { if (worker === current) finish(unavailable, true); };
-      current.postMessage({ code: code.value, files, dataset } satisfies EditorRequest);
+      current.postMessage({ code: source, files, dataset } satisfies EditorRequest);
       timer = setTimeout(() => finish(unavailable, true), loadTimeout);
     } catch { finish(unavailable, true); }
   }, { signal });
   stop.addEventListener('click', cancel, { signal });
-  signal.addEventListener('abort', cancel, { once: true });
-  return cancel;
+  signal.addEventListener('abort', () => {
+    cancel();
+    codeEditor?.destroy();
+  }, { once: true });
+  return { show, cancel };
 }

@@ -36,7 +36,7 @@ function mountTraining(root: HTMLElement, signal: AbortSignal) {
   const planLinks = [...root.querySelectorAll<HTMLAnchorElement>('.training-plan [data-training-go]')];
   const notice = root.querySelector<HTMLElement>('[data-training-storage]')!;
   const count = root.querySelector<HTMLElement>('[data-training-count]')!;
-  const editorStops = steps.map(step => {
+  const editors = steps.map(step => {
     const editor = step.querySelector<HTMLElement>('[data-training-editor]');
     return editor ? mountTrainingEditor(editor, signal) : undefined;
   });
@@ -114,7 +114,8 @@ function mountTraining(root: HTMLElement, signal: AbortSignal) {
     currentStep = id;
     for (const [index, section] of steps.entries()) {
       section.hidden = section.id !== id;
-      if (section.hidden) editorStops[index]?.();
+      if (section.hidden) editors[index]?.cancel();
+      else editors[index]?.show();
     }
     for (const link of planLinks) {
       if (link.dataset.trainingGo === id) link.setAttribute('aria-current', 'step');

@@ -7,9 +7,10 @@ import pythonSecond from '../src/data/task-practice/informatyka-2025-maj-formula
 const [sql, spreadsheet, python] = trainings;
 const step = (page: Page, number: number) => page.locator(`#zadanie-${number}`);
 const openStep = (page: Page, number: number) => page.locator(`.training-plan [data-training-go="zadanie-${number}"]`).click();
+const codeField = (exercise: Locator) => exercise.locator('[data-editor-surface]').getByRole('textbox');
 
 async function runCode(exercise: Locator, code: string) {
-  await exercise.locator('[data-editor-code]').fill(code);
+  await codeField(exercise).fill(code);
   await exercise.getByRole('button', { name: 'Uruchom', exact: true }).click();
 }
 
@@ -100,12 +101,78 @@ test('embedded spreadsheet forms retain independent inputs and answer panels', a
   expect(runtimeRequests).toEqual([]);
 });
 
+test('Python highlights code, indents blocks and lets keyboard users leave the editor', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto(trainingPath(python) + '#zadanie-1');
+  const first = step(page, 1);
+  const field = codeField(first);
+  const lines = field.locator('.cm-line');
+  const source = ['if True:', '    if True:', '        print(42)'];
+  await expect(field).toHaveAccessibleName('Kod programu');
+  await field.press('Control+a');
+  await field.press('Backspace');
+  await expect.poll(() => lines.allTextContents()).toEqual(['']);
+  await page.keyboard.insertText(source[0]);
+  await field.press('Enter');
+  await page.keyboard.insertText(source[1].trim());
+  await field.press('Enter');
+  await page.keyboard.insertText(source[2].trim());
+  await expect.poll(() => lines.allTextContents()).toEqual(source);
+  const keyword = lines.first().locator('span').filter({ hasText: /^if$/ });
+  await expect(keyword).toBeVisible();
+  const textColor = await lines.first().evaluate(line => getComputedStyle(line).color);
+  await expect(keyword).not.toHaveCSS('color', textColor);
+
+  await field.press('Control+a');
+  await field.press('Tab');
+  await expect.poll(() => lines.allTextContents()).toEqual(source.map(line => '    ' + line));
+  await field.press('Shift+Tab');
+  await expect.poll(() => lines.allTextContents()).toEqual(source);
+  await field.press('Escape');
+  await page.keyboard.press('Tab');
+  const run = first.getByRole('button', { name: 'Uruchom', exact: true });
+  await expect(run).toBeFocused();
+  await run.press('Enter');
+  await expect(first.locator('[data-editor-output]')).toHaveText('42', { timeout: 45_000 });
+
+  await openStep(page, 2);
+  await codeField(step(page, 2)).fill('print(7)');
+  await openStep(page, 1);
+  await expect.poll(() => lines.allTextContents()).toEqual(source);
+});
+
+test.describe('training editor on a touch screen', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('indent buttons change selected lines and keep the layout within the viewport', async ({ page }) => {
+    await page.goto(trainingPath(python) + '#zadanie-1');
+    const first = step(page, 1);
+    const field = codeField(first);
+    const lines = field.locator('.cm-line');
+    const source = ['if True:', '    print("wiersz".lower()' + '.strip()'.repeat(12) + ')'];
+    await field.press('Control+a');
+    await field.press('Backspace');
+    await page.keyboard.insertText(source.join('\n'));
+    await expect.poll(() => lines.allTextContents()).toEqual(source);
+    await field.press('Control+a');
+    await first.getByRole('button', { name: 'Zwiększ wcięcie' }).tap();
+    await expect.poll(() => lines.allTextContents()).toEqual(source.map(line => '    ' + line));
+    await first.getByRole('button', { name: 'Zmniejsz wcięcie' }).tap();
+    await expect.poll(() => lines.allTextContents()).toEqual(source);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+});
+
 test('SQL runs against the original data and example schema', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', request => { if (/\.wasm(?:\?|$)|training-sql\.worker/.test(request.url())) requests.push(request.url()); });
   await page.goto(trainingPath(sql) + '#zadanie-1');
   const first = step(page, 1);
-  await expect(first.getByRole('button', { name: 'Uruchom', exact: true })).toBeVisible();
+  const field = codeField(first);
+  await expect(field).toHaveAccessibleName('Zapytanie SQL');
+  await expect(field.locator('span').filter({ hasText: /^SELECT$/ })).toBeVisible();
+  await field.fill('SELECT 1 WHERE TRUE;');
+  await expect(field.locator('span').filter({ hasText: /^WHERE$/ })).toBeVisible();
   expect(requests).toEqual([]);
   await runCode(first, `
     SELECT k.Plec, count(*) AS liczba
@@ -158,6 +225,20 @@ with open("dron.txt") as f:
     print(sum(gcd(*map(int, line.split())) > 1 for line in f if line.strip()))
 `);
   await expect(second.locator('[data-editor-output]')).toHaveText(pythonSecond.variants[0].pary[0], { timeout: 45_000 });
+});
+
+test('a failed editor download leaves the native input and SQL runtime usable', async ({ page }) => {
+  const editorBundle = /\/training-code-editor(?:[.-][^/]+)?\.(?:js|ts)(?:\?|$)/;
+  const editorRequested = page.waitForRequest(editorBundle);
+  await page.route(editorBundle, route => route.abort());
+  await page.goto(trainingPath(sql) + '#zadanie-2');
+  await editorRequested;
+  const exercise = step(page, 2);
+  const field = exercise.getByRole('textbox', { name: 'Zapytanie SQL' });
+  await expect(field).toHaveAttribute('data-editor-code', '');
+  await field.fill('SELECT 42 AS wynik;');
+  await exercise.getByRole('button', { name: 'Uruchom', exact: true }).click();
+  await expect(exercise.getByRole('table', { name: 'Wynik zapytania SQL' }).locator('td')).toHaveText('42');
 });
 
 test('a failed runtime offers local work and keeps the original resources', async ({ page }) => {
