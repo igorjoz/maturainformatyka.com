@@ -333,9 +333,9 @@ a:hover .diagonal { transform: rotate(-45deg) translateX(3px); }
 .navigation-enhanced .reading-progress { display: block; }
 .desktop-nav a { position: relative; transition: color var(--motion-reaction); }
 .desktop-nav a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform var(--motion-reaction) var(--ease-out); }
-.desktop-nav a[aria-current="location"] { color: var(--accent); }
-.desktop-nav a[aria-current="location"]::after { transform: scaleX(1); }
-.mobile-menu nav a[aria-current="location"] { color: var(--accent); background: #f2e8dc; }
+.desktop-nav a:is([aria-current="page"], [aria-current="location"]) { color: var(--accent); }
+.desktop-nav a:is([aria-current="page"], [aria-current="location"])::after { transform: scaleX(1); }
+.mobile-menu nav a:is([aria-current="page"], [aria-current="location"]) { color: var(--accent); background: #f2e8dc; }
 .hero h1 > span { background: linear-gradient(110deg, var(--sage), #335d55 65%, var(--ink)); background-clip: text; -webkit-background-clip: text; color: transparent; }
 .portrait-composition::before { content: ''; position: absolute; inset: 9% 4% 0; border-radius: 48%; background: radial-gradient(ellipse at 65% 25%, #f9dfbb55, transparent 57%), radial-gradient(ellipse at 25% 75%, #a4c2ad33, transparent 62%); pointer-events: none; }
 .scene-orbit-light { opacity: .9; }

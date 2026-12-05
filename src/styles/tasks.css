@@ -53,8 +53,6 @@
 
 .task-rich-text :is(.table-scroll,pre):focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
 
-.mobile-menu nav a[aria-current="page"] { color:var(--accent); background:#f2e8dc; }
-
 .task-rich-text { min-width:0; overflow-wrap:anywhere; }
 .task-rich-text h2:not(:first-child) { margin-top:32px; }
 .task-grading-content { margin-top:20px; }

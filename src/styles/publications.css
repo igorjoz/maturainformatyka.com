@@ -11,7 +11,7 @@
 .publication-breadcrumbs a { text-decoration: underline; text-underline-offset: 3px; }
 .publication-kicker { font-size: .73rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sage); line-height: 1.7; }
 .publication-meta { color: var(--muted); font-size: .8rem; line-height: 1.8; }
-.knowledge-heading { max-width: 850px; margin: 48px 0 64px; }
+.knowledge-heading { max-width: 850px; margin: 0 0 64px; }
 .knowledge-heading h1 { font-size: clamp(2.8rem, 5.5vw, 5.4rem); line-height: 1.04; letter-spacing: -.055em; margin: 22px 0 25px; }
 .knowledge-heading h1 em { font-style: normal; color: var(--sage); }
 .knowledge-heading > p:last-child { max-width: 620px; font-size: 1.1rem; line-height: 1.85; }
@@ -87,7 +87,7 @@
 @media (max-width: 640px) {
   .publication-main { padding-top: 20px; padding-bottom: 55px; }
   .publication-breadcrumbs { margin-bottom: 28px; }
-  .knowledge-heading { margin: 30px 0 38px; }
+  .knowledge-heading { margin-bottom: 38px; }
   .knowledge-heading > p:last-child { font-size: 1rem; }
   .knowledge-feature { grid-template-columns: 1fr; border-radius: 18px; }
   .knowledge-cover { min-height: 230px; order: -1; padding: 25px; }

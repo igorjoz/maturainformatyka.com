@@ -43,7 +43,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
     <AnalyticsConsent />
     <Header site={{ navigation: site.navigation }} logo={logo.src} home={false} activeSection={activeSection} client:load />
     <main id="tresc" class:list={['container archive-main', { 'task-page': compactNavigation, 'catalog-page': catalogPage }]}>
-      {compactNavigation ? <slot name="navigation" /> : <nav class="breadcrumbs" aria-label="Ścieżka nawigacji">
+      {compactNavigation ? <slot name="navigation" /> : breadcrumbs.length > 2 && <nav class="breadcrumbs" aria-label="Ścieżka nawigacji">
         <ol>{breadcrumbs.map((crumb, index) => <li>{index === breadcrumbs.length - 1 ? <span aria-current="page">{crumb.name}</span> : <a href={crumb.path}>{crumb.name}</a>}</li>)}</ol>
       </nav>}
       <slot />

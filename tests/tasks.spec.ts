@@ -21,8 +21,8 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 1440, height: 900
     await expect(page.locator('[data-task-filters]')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const bounds = await page.locator(rows).evaluateAll(nodes => nodes.slice(0, 2).map(node => {
-      const { top, bottom, left } = node.getBoundingClientRect();
-      return { top, bottom, left };
+      const { top, bottom, left, right } = node.getBoundingClientRect();
+      return { top, bottom, left, right };
     }));
     expect(bounds[0].top).toBe(bounds[1].top);
     expect(bounds[1].left).toBeGreaterThan(bounds[0].left);
@@ -30,6 +30,11 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 1440, height: 900
     const filters = (await page.locator('[data-task-filters]').boundingBox())!;
     expect(filters.width).toBe(260);
     expect(filters.x + filters.width).toBeLessThan(bounds[0].left);
+    const heading = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+    const trainingLink = (await page.getByRole('link', { name: 'Ścieżki treningowe', exact: true }).boundingBox())!;
+    expect(trainingLink.y + trainingLink.height / 2).toBeCloseTo(heading.y + heading.height / 2, 0);
+    expect(trainingLink.x).toBeGreaterThan(heading.x + heading.width);
+    expect(trainingLink.x + trainingLink.width).toBeCloseTo(bounds[1].right, 0);
     expect(await page.evaluate(() => scrollY)).toBe(0);
   });
 }
@@ -42,6 +47,11 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 740 }
     await expect(page.getByLabel('Trudność', { exact: true })).toBeVisible();
     await expect(page.locator('.task-extra-filters')).not.toHaveAttribute('open');
     await page.evaluate(() => document.fonts.ready);
+    const heading = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+    const trainingLink = (await page.getByRole('link', { name: 'Ścieżki treningowe', exact: true }).boundingBox())!;
+    expect(trainingLink.x).toBeCloseTo(heading.x, 0);
+    expect(trainingLink.y - heading.y - heading.height).toBeCloseTo(8, 0);
+    expect(trainingLink.height).toBeGreaterThanOrEqual(44);
     const card = page.locator(rows).first();
     for (const element of [card.locator('h2'), card.locator(':scope > p').nth(1)]) {
       const bounds = (await element.boundingBox())!;
