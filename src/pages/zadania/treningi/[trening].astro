@@ -1,4 +1,5 @@
 ---
+import { Code } from 'astro:components';
 import ArchiveLayout from '../../../layouts/ArchiveLayout.astro';
 import TaskExercise from '../../../components/TaskExercise.astro';
 import TrainingEditor from '../../../components/TrainingEditor.astro';
@@ -26,6 +27,7 @@ const steps = [
   { id: 'podsumowanie', label: 'Podsumowanie' },
 ];
 const tool = training.tool;
+const starterQuery = tool === 'sql' ? training.exercises[0].starter : undefined;
 ---
 <ArchiveLayout title={title} description={training.description} canonical={path} breadcrumbs={breadcrumbs} activeSection="/zadania/">
   <div class="training" data-training={training.slug}>
@@ -45,8 +47,16 @@ const tool = training.tool;
       <h2 id="przyklad-heading" tabindex="-1">Przykład</h2>
       <div class="training-example">
         <p>{training.example.setup}</p>
-        {training.example.code && <pre tabindex="0"><code>{training.example.code}</code></pre>}
+        {training.example.code && tool !== 'spreadsheet' && <Code code={training.example.code} lang={tool} theme="github-light" tabindex="0" />}
         <p>{training.example.takeaway}</p>
+        {starterQuery && <aside class="training-sql-note" aria-labelledby="training-sql-note-heading">
+          <h3 id="training-sql-note-heading">SQLite i Microsoft Access</h3>
+          <p>Edytor treningu uruchamia zapytania w SQLite. Pokazana metoda z <code>LEFT JOIN</code> i <code>IS NULL</code> działa również w Accessie. Aby podejrzeć pięciu klientów, w SQLite użyj <code>LIMIT 5</code> na końcu zapytania, a w Accessie <code>SELECT TOP 5</code> na początku. W obu wersjach posortuj wyniki według <code>IdKlienta</code>.</p>
+          <p id="training-sqlite-example">SQLite</p>
+          <Code code={starterQuery} lang="sql" theme="github-light" tabindex="0" aria-labelledby="training-sqlite-example" />
+          <p id="training-access-example">Microsoft Access</p>
+          <Code code={'SELECT TOP 5 IdKlienta, Plec\nFROM Klienci\nORDER BY IdKlienta;'} lang="sql" theme="github-light" tabindex="0" aria-labelledby="training-access-example" />
+        </aside>}
       </div>
       <a class="button button-primary training-next" href="#zadanie-1" data-training-go="zadanie-1">Rozpocznij pierwsze zadanie <span aria-hidden="true">→</span></a>
     </section>

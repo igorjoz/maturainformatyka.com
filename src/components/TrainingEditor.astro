@@ -19,6 +19,7 @@ const files = task.entry.data.dataFiles.map(name => ({
   <h3>{tool === 'python' ? 'Edytor Pythona' : 'Edytor SQL (SQLite)'}</h3>
   {tool === 'python' && <p>W edytorze masz dostęp do plików <code>{files.map(file => file.name).join(', ')}</code>. Użyj <code>print()</code>, żeby wyświetlić wynik.</p>}
   {sqlDataset === 'customers' && <p>W edytorze są tabele <code>Klienci</code> i <code>Transakcje</code> z danymi CKE. Nazwy kolumn znajdziesz w poleceniu i nagłówkach plików.</p>}
+  {sqlDataset === 'customers' && starter && <p>W zapytaniu startowym SQLite używa <code>LIMIT 5</code> na końcu, a w Accessie ten podgląd zapiszesz przez <code>SELECT TOP 5</code> na początku.</p>}
   {sqlDataset === 'cameras' && <p>Baza przykładowa zawiera tabele <code>Fotoradar(IdFotoradaru, Miejscowosc, DozwolonaPredkosc)</code> i <code>Rejestr(IdZdarzenia, IdFotoradaru)</code>. Wykroczenia zapisano dla fotoradarów 1 i 3, w tym dwa dla fotoradaru 1.</p>}
   <label id={`${id}-code-label`} for={`${id}-code`}>{tool === 'python' ? 'Kod programu' : 'Zapytanie SQL'}</label>
   <textarea id={`${id}-code`} rows="7" maxlength="20000" spellcheck="false" autocapitalize="off" autocomplete="off" data-editor-code>{starter ?? ''}</textarea>
