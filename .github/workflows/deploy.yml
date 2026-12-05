@@ -49,3 +49,7 @@ jobs:
           HOSTINGER_KNOWN_HOSTS: ${{ secrets.HOSTINGER_KNOWN_HOSTS }}
           DEPLOY_DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
         run: bash scripts/deploy-hostinger.sh
+
+      - name: Verify published Pyodide asset headers
+        if: ${{ !inputs.dry_run }}
+        run: bash scripts/check-training-runtime-http.sh https://maturainformatyka.com

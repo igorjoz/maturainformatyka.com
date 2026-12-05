@@ -21,6 +21,7 @@ DEPLOY_DRY_RUN="${DEPLOY_DRY_RUN:-false}"
 [[ "$DEPLOY_DRY_RUN" == true || "$DEPLOY_DRY_RUN" == false ]] || fail 'DEPLOY_DRY_RUN must be true or false.'
 
 [[ -s dist/index.html && -d dist/_astro ]] || fail 'Missing build output. Run npm run build first.'
+[[ -s dist/runtime/.htaccess ]] || fail 'Missing Pyodide MIME configuration in the build output.'
 for command in ssh ssh-keygen rsync; do
   command -v "$command" >/dev/null || fail "Required command is unavailable: $command"
 done
@@ -57,6 +58,14 @@ EOF
 ssh -F "$deploy_tmp/ssh_config" hostinger-deploy \
   "test -d '$HOSTINGER_PATH' && test -w '$HOSTINGER_PATH'" \
   || fail 'SSH connection failed or HOSTINGER_PATH is not an existing writable directory.'
+
+runtime_config="${HOSTINGER_PATH%/}/runtime/.htaccess"
+ssh -F "$deploy_tmp/ssh_config" hostinger-deploy \
+  "if test -e '$runtime_config' || test -L '$runtime_config'; then
+     test -f '$runtime_config' && test ! -L '$runtime_config' &&
+       grep -Fxq '# Managed by maturainformatyka.com deployment.' '$runtime_config'
+   fi" \
+  || fail 'Cannot verify ownership of runtime/.htaccess. Back up any existing hosting rules and reconcile them with public/runtime/.htaccess before deploying.'
 
 rsync_options=(
   -rtz --perms --chmod=D755,F644 --protect-args --delay-updates

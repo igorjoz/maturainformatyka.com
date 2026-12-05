@@ -144,6 +144,10 @@ DEPLOY_DRY_RUN=true bash scripts/deploy-hostinger.sh
 
 A dry run reports transfers and removals without changing hosted files. Deployment overwrites matching files and removes withdrawn routes; it does not create a backup or atomically replace the hosting directory.
 
+`public/runtime/.htaccess` sets the MIME types for Pyodide modules and WebAssembly. Deployment stops if the hosting directory already has an unmanaged `runtime/.htaccess`. Back up that file, merge its rules into the repository copy, and install the merged file on the host before retrying. After a live deployment, the workflow checks the public HTTP responses for the installed Pyodide version.
+
+To roll back the MIME configuration, restore the previous `runtime/.htaccess` on Hostinger or remove it if the deployment added it. Reverting the commit alone leaves the file on the host.
+
 ## Task catalog and practice
 
 `/zadania/` contains 154 subtasks from seven Formula 2023 exam sets, organized by topic and difficulty. Each task includes its instructions, input files, official answers, and CKE marking criteria. Supported tasks also provide interactive answer checking.
