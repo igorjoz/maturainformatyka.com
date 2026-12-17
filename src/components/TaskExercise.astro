@@ -32,7 +32,7 @@ const commandId = id('task-command');
 const commandContentId = id('task-command-content');
 const gradingId = id('odpowiedz-cke');
 ---
-<div class="task-workspace" data-task-exercise>
+<div class="task-workspace" data-task-exercise data-task-id={task.id}>
   <aside class="task-sidebar" aria-label="Materiały i pomoc w nauce">
     <details class="task-materials" data-task-materials>
       <summary>Pliki i arkusz <span aria-hidden="true">⌄</span></summary>
@@ -57,6 +57,17 @@ const gradingId = id('odpowiedz-cke');
           <div class="practice-feedback" data-practice-status role="status" aria-live="polite" aria-atomic="true"></div>
           <div class="practice-confetti" data-practice-confetti aria-hidden="true"></div>
         </div>}
+        <div class="draft-panel" data-draft-panel hidden>
+          <div class="draft-bar">
+            <span data-draft-status role="status" aria-live="polite"></span>
+            <button type="button" data-draft-delete disabled>Usuń szkic</button>
+          </div>
+          <div data-draft-conflict hidden>
+            <button type="button" data-draft-use>Wczytaj wersję z innej karty</button>
+            <button type="button" data-draft-keep>Zachowaj moją wersję</button>
+          </div>
+          <small data-draft-notice hidden>Rozwiązania zapisują się w tej przeglądarce. Na wspólnym komputerze po pracy <a href="/polityka-prywatnosci/#szkice">usuń szkice</a>.</small>
+        </div>
       </article>
     </form>
     <TaskGrading id={gradingId} answerStatus={officialGrading.data.answerStatus} editorialNote={officialGrading.data.editorialNote} sourceHref={`${grading.path}#page=${task.entry.data.gradingPages[0]}`} sourcePage={task.entry.data.gradingPages[0]}><ReaderContent prefix={prefix('ocenianie')}><GradingContent /></ReaderContent></TaskGrading>

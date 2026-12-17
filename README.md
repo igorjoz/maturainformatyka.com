@@ -90,6 +90,10 @@ Lesson examples demonstrate counting even numbers, Kadane's algorithm, and longe
 
 Section effects respect reduced motion and release observers, listeners, and timers on unmount. `npm run report:bundle` reports JavaScript bundle sizes from `dist/_astro/`.
 
+### Local drafts
+
+Interactive tasks and training editors save work per task in the current browser. Python and SQL run in training workers, independently of saving. The [draft guide](docs/task-drafts.md) covers recovery, reset behavior and storage. Run `npx playwright test tests/task-drafts.spec.ts` to exercise these paths.
+
 ### Booking
 
 `introMeeting.bookingUrl` in `src/data/site.ts` contains the complete iframe URL for a Google Calendar appointment schedule. An empty value switches the booking section to email contact; an invalid URL fails the build.

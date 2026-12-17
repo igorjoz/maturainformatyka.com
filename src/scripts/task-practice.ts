@@ -1,3 +1,5 @@
+import { taskDraft } from './task-drafts';
+import type { Draft } from './draft-storage';
 import { onPageLoad } from './page-lifecycle';
 import type { PracticeField, TaskPractice } from '../data/task-practice';
 import { checkPractice } from '../data/practice-check';
@@ -18,7 +20,7 @@ function mountPractice(exercise: HTMLElement, signal: AbortSignal) {
     const mounts = new Map<string, { target: HTMLElement; feedback: HTMLElement; inputs: HTMLInputElement[] }>();
     let lastSignature = '';
     let effectTimer: ReturnType<typeof setTimeout>;
-    let inconsistent = false;
+
     // Check the entire mounting contract before modifying the readable original.
     const ready = fields.every(field => command.querySelectorAll(field.target).length === 1 &&
       (field.options ?? []).every(option => !option.selector || command.querySelector(field.target)!.querySelectorAll(option.selector).length === 1));
@@ -113,18 +115,35 @@ function mountPractice(exercise: HTMLElement, signal: AbortSignal) {
         }
         effectTimer = setTimeout(stopEffects, 1300);
       };
-      actions.hidden = false;
-      form.dataset.practiceReady = 'true';
-      form.addEventListener('submit', event => {
-        event.preventDefault();
-        const answers = Object.fromEntries(fields.map(field => [field.id, read(field)]));
+      const draft = taskDraft(exercise, signal);
+      type Check = NonNullable<Draft['practice']>['lastCheck'];
+      let lastCheck: Check;
+      const readAnswers = () => Object.fromEntries(fields.map(field => [field.id, read(field)]));
+      // Compare versions without retaining a second copy of the student's answers.
+      function fingerprint(text: string) {
+        let hash = 2166136261;
+        for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+        return (hash >>> 0).toString(16);
+      }
+      function save(immediate = false) {
+        const answers = readAnswers();
+        draft.update({ practice: lastCheck || Object.values(answers).some(Boolean)
+          ? { answers, lastCheck, gradingSha256: practice.gradingSha256 } : undefined }, immediate);
+      }
+      function showPrevious() {
+        fields.forEach(field => clearField(field.id));
+        delete status.dataset.state;
+        status.textContent = lastCheck
+          ? `Ostatnie sprawdzenie: ${lastCheck.count} z ${lastCheck.total} poprawnych odpowiedzi. Od tego czasu zmieniono rozwiązanie.` : '';
+      }
+      const check = (restoring: boolean) => {
+        const answers = readAnswers();
         const signature = JSON.stringify(answers);
-        const animate = signature !== lastSignature;
+        const animate = !restoring && signature !== lastSignature;
         lastSignature = signature;
         stopEffects();
         const result = checkPractice(practice, answers);
-        form.dispatchEvent(new Event('matura:practice-check', { bubbles: true }));
-        inconsistent = result.inconsistent;
+        if (!restoring) form.dispatchEvent(new Event('matura:practice-check', { bubbles: true }));
         for (const field of fields) {
           const state = result.fields[field.id];
           const mount = mounts.get(field.id)!;
@@ -144,21 +163,53 @@ function mountPractice(exercise: HTMLElement, signal: AbortSignal) {
           result.inconsistent ? '↔ Te wartości pochodzą z różnych wariantów. Sprawdź, czy cały zestaw odpowiedzi jest ze sobą zgodny.' :
           incomplete ? `Uzupełnij zaznaczone pola i sprawdź ich format. Poprawne odpowiedzi: ${count} z ${fields.length}.` :
           `✕ Jeszcze nie wszystko się zgadza. Poprawne odpowiedzi: ${count} z ${fields.length}. Popraw zaznaczone pola i spróbuj ponownie.`;
+        if (restoring) return;
+        lastCheck = { signature: fingerprint(signature), count, total: fields.length, correct: result.correct };
+        save(true);
         if (result.correct && animate) celebrate();
         if (!result.correct) {
           const first = fields.find(field => result.fields[field.id] !== 'correct')!;
           mounts.get(first.id)!.inputs[0].focus({ preventScroll: true });
         }
+      };
+      function showCheck() {
+        if (lastCheck && lastCheck.signature === fingerprint(JSON.stringify(readAnswers()))) check(true);
+        else showPrevious();
+      }
+      draft.subscribe(({ practice: saved }) => {
+        stopEffects();
+        grading.open = false;
+        lastSignature = '';
+        for (const field of fields) {
+          const inputs = mounts.get(field.id)!.inputs;
+          const value = saved?.answers[field.id] ?? '';
+          if (field.kind === 'single' || field.kind === 'multiple') {
+            const values = value.split('|');
+            inputs.forEach(input => input.checked = values.includes(input.value));
+          } else inputs[0].value = value;
+        }
+        const changed = saved && (saved.gradingSha256 !== practice.gradingSha256 ||
+          Object.keys(saved.answers).length !== fields.length ||
+          fields.some(field => saved.answers[field.id] !== read(field)));
+        lastCheck = changed ? undefined : saved?.lastCheck;
+        showCheck();
+        if (changed) status.textContent = 'Zmieniono zadanie lub kryteria oceniania. Sprawdź odpowiedzi ponownie.';
+      });
+      void draft.ready.then(() => {
+        if (signal.aborted) return;
+        actions.hidden = false;
+        form.dataset.practiceReady = 'true';
+      });
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        check(false);
       });
       const edited = (event: Event) => {
         const input = event.target;
         if (!(input instanceof HTMLInputElement) || !mounts.has(input.name)) return;
         stopEffects();
-        if (inconsistent) fields.forEach(field => clearField(field.id));
-        else clearField(input.name);
-        inconsistent = false;
-        status.textContent = '';
-        delete status.dataset.state;
+        showCheck();
+        save();
       };
       form.addEventListener('input', edited);
       form.addEventListener('change', edited);
@@ -167,14 +218,21 @@ function mountPractice(exercise: HTMLElement, signal: AbortSignal) {
         grading.querySelector('summary')!.focus({ preventScroll: true });
         grading.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'instant' : 'smooth' });
       });
-      form.addEventListener('reset', () => {
+      form.addEventListener('reset', event => {
+        // The native reset would also erase the nested training editor.
+        event.preventDefault();
+        if ((lastCheck || Object.values(readAnswers()).some(Boolean)) &&
+            !confirm('Wyczyścić odpowiedzi i ostatni wynik? Kod pozostanie bez zmian.')) return;
         stopEffects();
         lastSignature = '';
-        inconsistent = false;
-        fields.forEach(field => clearField(field.id));
-        status.textContent = '';
-        delete status.dataset.state;
+        lastCheck = undefined;
+        mounts.forEach(({ inputs }) => inputs.forEach(input => {
+          if (input.type === 'text') input.value = '';
+          else input.checked = false;
+        }));
+        showPrevious();
         grading.open = false;
+        draft.update({ practice: undefined }, true);
       });
       reduced.addEventListener('change', () => { if (reduced.matches) stopEffects(); }, { signal });
       signal.addEventListener('abort', stopEffects, { once: true });

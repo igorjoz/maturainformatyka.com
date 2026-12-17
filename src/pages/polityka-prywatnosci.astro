@@ -44,6 +44,13 @@ const canonical = '/polityka-prywatnosci/';
       <h2 id="przegladarka">Ustawienia zapisane w przeglądarce</h2>
       <p>Przewodnik maturalny zapisuje w pamięci przeglądarki Twój postęp i wybór ścieżki. Treningi zapisują ostatni krok oraz zadania oznaczone jako sprawdzone lub przeznaczone do powtórki. Serwis zapamiętuje także zamknięcie powiadomienia o przewodniku. Możesz usunąć te ustawienia, czyszcząc dane witryny w przeglądarce.</p>
     </section>
+    <section aria-labelledby="szkice">
+      <h2 id="szkice">Szkice rozwiązań</h2>
+      <p>Od pierwszej edycji ta przeglądarka automatycznie zapisuje kod Pythona, zapytania SQL, odpowiedzi i wynik ostatniego sprawdzenia. Szkice pozostają na tym urządzeniu w IndexedDB lub localStorage do usunięcia przez Ciebie albo przeglądarkę. Zapis działa niezależnie od zgody na analitykę. Treść rozwiązań nie jest przesyłana do analityki ani synchronizowana z innymi urządzeniami.</p>
+      <p>Na wspólnym komputerze kolejna osoba może zobaczyć Twoje rozwiązania. Wybierz „Usuń szkic” przy zadaniu albo usuń tutaj wszystkie szkice. Zachowasz postępy treningów, samoocenę i ustawienia prywatności.</p>
+      <p data-drafts-total role="status"></p>
+      <button class="button button-secondary" type="button" data-drafts-clear hidden disabled>Usuń wszystkie szkice</button>
+    </section>
     <section aria-labelledby="prawa">
       <h2 id="prawa">Twoje prawa</h2>
       <p>W zakresie przewidzianym przez RODO możesz poprosić o dostęp do danych, ich sprostowanie, usunięcie, ograniczenie przetwarzania lub przeniesienie. Możesz wnieść sprzeciw wobec przetwarzania opartego na uzasadnionym interesie oraz złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych.</p>
@@ -59,3 +66,7 @@ const canonical = '/polityka-prywatnosci/';
   .privacy-policy p + p { margin-top: .75rem; }
   .privacy-policy a { text-decoration: underline; text-underline-offset: 3px; }
 </style>
+
+<script>
+  import '../scripts/draft-privacy';
+</script>

@@ -151,3 +151,18 @@ test('training sends only consented actions and never sends the learner’s answ
   expect(JSON.stringify(trainingEvents)).not.toContain('Wpis testowy');
   expect(JSON.stringify(trainingEvents)).not.toContain('#zadanie');
 });
+
+test('restoring code and answers never sends their contents or counts as a check', async ({ page }) => {
+  await page.route(container, route => route.fulfill({ contentType: 'application/javascript', body: '' }));
+  await page.goto('/zadania/treningi/sql-rekordy-bez-pary/#zadanie-1');
+  await page.getByRole('button', { name: 'Zezwól na analitykę' }).click();
+  await page.locator('#zadanie-1 .cm-content').fill('SELECT 123456789');
+  await page.locator('#zadanie-1 [name=kobiety]').fill('prywatna odpowiedź');
+  await page.locator('#zadanie-1 .practice-submit').click();
+  await expect(page.locator('#zadanie-1 [data-draft-status]')).toHaveText('Zapisano na tym urządzeniu');
+  expect(JSON.stringify(await events(page))).not.toMatch(/123456789|prywatna odpowiedź/);
+  await page.reload();
+  await expect(page.locator('#zadanie-1 .cm-content')).toContainText('SELECT 123456789');
+  await expect(page.locator('#zadanie-1 [name=kobiety]')).toHaveValue('prywatna odpowiedź');
+  expect(JSON.stringify(await events(page))).not.toMatch(/123456789|prywatna odpowiedź|matura_training/);
+});
