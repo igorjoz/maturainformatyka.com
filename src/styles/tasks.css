@@ -182,3 +182,22 @@ div.practice-field { margin-block:16px; }
 .draft-panel [data-error=true], .draft-panel [data-draft-delete]:enabled { color:#92352c; }
 .draft-panel [data-draft-conflict] button { margin-right:12px; }
 .draft-panel a { text-decoration:underline; }
+
+.task-progress {
+  min-width: 0;
+  margin: 22px 0 4px;
+  padding: 12px 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--soft);
+  font-size: .9rem;
+  line-height: 1.55;
+}
+.task-progress legend { padding: 0 6px; font-weight: 800; }
+.task-progress [data-progress-summary] { color: var(--ink); font-weight: 650; }
+.task-marks { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.task-marks label:not([hidden]) { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.task-marks input { width: 18px; height: 18px; flex: none; accent-color: var(--ink); }
+.task-progress button { padding: 8px 0; background: none; border: 0; cursor: pointer; text-align: left; }
+.task-progress small:not(:empty) { display: block; margin-top: 6px; color: var(--muted); }
+.task-progress [data-progress-warning]:not(:empty) { color: #8c361a; }

@@ -3,6 +3,7 @@ import PublicationLayout from '../../layouts/PublicationLayout.astro';
 import { exam2027 } from '../../data/matura-2027';
 import { studySections, studySkills, studyPaths, studyMapNote } from '../../data/study-skills';
 import { getTasks, taskPath } from '../../data/tasks';
+import assignments from '../../data/task-skills.json';
 import topics from '../../data/task-topics.json';
 import { trainingPath, trainings } from '../../data/training';
 import { Code } from 'astro:components';
@@ -12,10 +13,21 @@ const trainingsBySkill = new Map(trainings.map(training => [training.skillId, tr
 const taskMap = new Map(tasks.map(t => [t.id, t]));
 const skillMap = new Map(studySkills.map(s => [s.id, s]));
 if (skillMap.size !== studySkills.length) throw new Error('Duplicate study skill identifier');
+const taskSkills: Record<string, string[]> = assignments;
+for (const id of Object.keys(taskSkills)) if (!taskMap.has(id)) throw new Error('Unknown task: ' + id);
+for (const { id } of tasks) {
+  const links = taskSkills[id];
+  if (!links?.length || new Set(links).size !== links.length || links.some(skill => !skillMap.has(skill))) {
+    throw new Error('Missing, duplicate or unknown skill: ' + id);
+  }
+}
+for (const training of trainings) for (const {taskId} of training.tasks) {
+  if (!taskSkills[taskId]?.includes(training.skillId)) throw new Error('Missing training skill: ' + taskId);
+}
 for (const skill of studySkills) {
   if (!studySections.some(s => s.id === skill.section)) throw new Error(`Unknown study section: ${skill.id}`);
   for (const id of skill.topicIds) if (!topics.some(t => t.id === id)) throw new Error(`Unknown study topic: ${id}`);
-  for (const id of skill.taskIds) if (!taskMap.has(id)) throw new Error(`Unknown study task: ${id}`);
+  for (const id of skill.taskIds) if (!taskSkills[id]?.includes(skill.id)) throw new Error(`Missing study assignment: ${id}`);
 }
 for (const path of studyPaths) for (const step of path.steps) {
   for (const id of step.skillIds) if (!skillMap.has(id)) throw new Error(`Unknown path skill: ${id}`);
@@ -61,8 +73,8 @@ const pythonExample = `with open("liczby.txt", encoding="utf-8") as file:\n    n
         <p>Każdy punkt opisuje konkretną umiejętność. Rozwiń go, sprawdź przykład i spróbuj zadania. Oznaczenia są Twoją samooceną — pomagają zaplanować naukę.</p>
         <p class="guide-map-note">{studyMapNote}</p>
         <div class="guide-progress-panel" data-study-controls hidden>
-          <div><span class="eyebrow">TWOJA SAMOOCENA</span><strong data-study-total>0 z {studySkills.length} opanowanych</strong><progress data-study-progress max={studySkills.length} value="0" aria-label="Liczba opanowanych umiejętności"></progress><p data-study-counts></p></div>
-          <div><p data-study-storage role="status">Postęp zapisuje się tylko w tej przeglądarce.</p><button type="button" class="guide-reset" data-study-reset>Wyzeruj postęp</button></div>
+          <div><span class="eyebrow">TWOJA SAMOOCENA</span><strong data-study-total>0 z {studySkills.length} opanowanych</strong><progress data-study-progress max={studySkills.length} value="0" aria-label="Liczba opanowanych umiejętności"></progress><p data-study-counts></p><p data-review-total></p></div>
+          <div><p data-study-storage role="status">Postęp zapisuje się tylko w tej przeglądarce.</p><button type="button" class="guide-reset" data-study-reset>Wyzeruj samoocenę, ścieżkę i checklistę</button><a class="text-link guide-backup" href="/polityka-prywatnosci/#postep">Pobierz lub przywróć postęp →</a></div>
         </div>
         <p class="sr-only" role="status" aria-live="polite" data-study-announcement></p>
         <noscript><p class="guide-note">Przykłady i zadania są dostępne bez JavaScriptu. Włącz JavaScript, aby zapisywać samoocenę i checklistę w tej przeglądarce.</p></noscript>
@@ -80,7 +92,11 @@ const pythonExample = `with open("liczby.txt", encoding="utf-8") as file:\n    n
               {skill.topicIds.map(id=><a class="guide-topic-link" href={`/zadania/tematy/${id}/`}>{topics.find(t=>t.id===id)!.name} →</a>)}
 
             </div>
-          </details><div class="guide-skill-control" data-study-controls hidden><label class="sr-only" for={`status-${skill.id}`}>Samoocena: {skill.title}</label><select id={`status-${skill.id}`} data-skill-select={skill.id}><option value="learn">Do nauki</option><option value="review">Do powtórki</option><option value="done">Opanowane</option></select></div></div>)}</div>
+          </details><div class="guide-skill-control" data-study-controls hidden><label class="sr-only" for={`status-${skill.id}`}>Samoocena: {skill.title}</label><select id={`status-${skill.id}`} data-skill-select={skill.id}><option value="learn">Do nauki</option><option value="review">Do powtórki</option><option value="done">Opanowane</option></select></div>
+          <div class="guide-reviews" data-skill-reviews hidden>
+            <strong></strong>
+            {tasks.filter(task=>taskSkills[task.id].includes(skill.id)).map(task=><a href={taskPath(task)} data-review-task={task.id} hidden>{task.year} · zad. {task.number} — {task.title}</a>)}
+          </div></div>)}</div>
         </section>)}
       </section>
       <section id="typy-zadan" class="guide-section">

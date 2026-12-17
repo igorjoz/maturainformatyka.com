@@ -11,7 +11,7 @@ The task page and the training step share a draft keyed by the catalog task ID. 
 
 ## Reset behavior
 
-“Od nowa” clears the answer fields and last result. “Przywróć kod początkowy” replaces only the code. “Usuń szkic” clears both for the task. The privacy page lists the number of drafts and clears all of them without modifying guide progress, training marks or consent. No solution is sent to analytics.
+“Od nowa” clears the answer fields and the draft’s last result. The [attempt history](learning-progress.md) survives all draft resets. “Przywróć kod początkowy” replaces only the code. “Usuń szkic” clears both for the task. The privacy page lists the number of drafts and clears all of them without modifying guide progress, training marks or consent. No solution is sent to analytics.
 
 ## Checks
 

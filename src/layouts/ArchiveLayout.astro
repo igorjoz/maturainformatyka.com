@@ -2,6 +2,7 @@
 import '@fontsource-variable/manrope';
 import GuideNotice from '../components/GuideNotice.astro';
 import ContactEffects from '../components/ContactEffects.astro';
+import ProgressRegistry from '../components/ProgressRegistry.astro';
 import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
@@ -40,6 +41,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
     <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
   </head>
   <body>
+    {(compactNavigation || canonical.startsWith('/zadania/treningi/')) && <ProgressRegistry />}
     <AnalyticsConsent />
     <Header site={{ navigation: site.navigation }} logo={logo.src} home={false} activeSection={activeSection} client:load />
     <main id="tresc" class:list={['container archive-main', { 'task-page': compactNavigation, 'catalog-page': catalogPage }]}>

@@ -1,8 +1,13 @@
 ---
 import PublicationLayout from '../layouts/PublicationLayout.astro';
 import { measurementId } from '../data/analytics';
+import { getTasks } from '../data/tasks';
+import { getTaskPractice } from '../data/task-practice';
+import { studyPaths } from '../data/study-skills';
 import { site } from '../data/site';
 
+const counts = Object.fromEntries((await getTasks()).map(({id}) => [id, getTaskPractice(id)?.fields?.length ?? 0]));
+const paths = Object.fromEntries(studyPaths.map(p => [p.id, p.title]));
 const title = 'Polityka prywatności';
 const canonical = '/polityka-prywatnosci/';
 ---
@@ -42,7 +47,42 @@ const canonical = '/polityka-prywatnosci/';
     </section>
     <section aria-labelledby="przegladarka">
       <h2 id="przegladarka">Ustawienia zapisane w przeglądarce</h2>
-      <p>Przewodnik maturalny zapisuje w pamięci przeglądarki Twój postęp i wybór ścieżki. Treningi zapisują ostatni krok oraz zadania oznaczone jako sprawdzone lub przeznaczone do powtórki. Serwis zapamiętuje także zamknięcie powiadomienia o przewodniku. Możesz usunąć te ustawienia, czyszcząc dane witryny w przeglądarce.</p>
+      <p>Serwis zapamiętuje zamknięcie powiadomienia o przewodniku. Możesz usunąć to ustawienie, czyszcząc dane witryny w przeglądarce.</p>
+    </section>
+    <section aria-labelledby="postep">
+      <h2 id="postep">Twój postęp</h2>
+      <p>W tej przeglądarce zapisują się wyniki i historia prób, użycie pomocy, deklaracje samodzielności, powtórki, kroki treningów, samooceny, checklista i wybrana ścieżka. Zapis działa w IndexedDB lub localStorage niezależnie od zgody na analitykę. Dane pozostają na urządzeniu do usunięcia przez Ciebie lub przeglądarkę.</p>
+      <p>Żeby przenieść postęp na inne urządzenie, pobierz kopię JSON i wybierz ją tutaj w drugiej przeglądarce. Plik zawiera historię nauki. Przechowuj go w bezpiecznym miejscu. Kopia nie zawiera kodu, treści odpowiedzi, szkiców ani zgód analitycznych.</p>
+      <div data-progress-tools hidden>
+        <script type="application/json" data-progress-catalog set:html={JSON.stringify({counts, paths}).replace(/</g, '\\u003c')} />
+        <p data-progress-warning role="status"></p>
+        <div data-progress-alternative hidden>
+          <p>Ten zapis powstał, gdy przeglądarka nie miała dostępu do głównej bazy. Pobierz go i wybierz poniżej, jeśli chcesz go przywrócić. Usuwanie i przywracanie głównego postępu nie zmienia tej kopii.</p>
+          <div class="progress-actions">
+            <button type="button" class="button button-secondary" data-progress-recover>Pobierz zapis awaryjny</button>
+            <button type="button" class="button button-secondary" data-progress-discard>Usuń zapis awaryjny</button>
+          </div>
+        </div>
+        <p data-progress-totals></p>
+        <div class="progress-actions">
+          <button type="button" class="button button-secondary" data-progress-export>Pobierz kopię postępu</button>
+          <button type="button" class="button button-secondary" data-progress-clear>Usuń cały postęp</button>
+        </div>
+        <label>Przywróć postęp z pliku JSON (do 20 MB)
+          <input type="file" accept=".json,application/json" data-progress-import />
+        </label>
+        <p data-progress-message role="status"></p>
+        <div class="progress-preview" data-progress-preview hidden>
+          <h3 tabindex="-1"></h3>
+          <table><thead><tr><th>Zakres</th><th>Teraz</th><th>Po zmianie</th></tr></thead><tbody></tbody></table>
+          <p>Ta operacja obejmie cały zapis postępu. Szkice, kod, odpowiedzi i ustawienia prywatności pozostaną bez zmian. Przed potwierdzeniem możesz pobrać bieżącą kopię.</p>
+          <div class="progress-actions">
+            <button type="button" class="button button-secondary" data-progress-cancel>Anuluj</button>
+            <button type="button" class="button button-primary" data-progress-confirm></button>
+          </div>
+        </div>
+      </div>
+      <noscript>Włącz JavaScript, aby zarządzać postępem.</noscript>
     </section>
     <section aria-labelledby="szkice">
       <h2 id="szkice">Szkice rozwiązań</h2>
@@ -65,8 +105,21 @@ const canonical = '/polityka-prywatnosci/';
   .privacy-policy h2 { margin-bottom: .65rem; font-size: clamp(1.25rem, 3vw, 1.65rem); }
   .privacy-policy p + p { margin-top: .75rem; }
   .privacy-policy a { text-decoration: underline; text-underline-offset: 3px; }
+  #postep { scroll-margin-top: 110px; }
+  .progress-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 16px; }
+  .progress-actions button { white-space: normal; }
+  [data-progress-tools] { margin-top: 16px; }
+  [data-progress-import] { display: block; max-width: 100%; padding-block: 12px; }
+  [data-progress-message], [data-progress-warning] { color: #81371f; font-weight: 650; }
+  .progress-preview { margin-top: 16px; padding: 16px; background: var(--soft); border-radius: 12px; }
+  .progress-preview table { width: 100%; margin-block: 16px; text-align: left; font-size: .85rem; overflow-wrap: anywhere; border-collapse: collapse; }
+  .progress-preview thead th:first-child { width: 46%; }
+  .progress-preview thead th:not(:first-child) { width: 27%; }
+  .progress-preview table { table-layout: fixed; }
+  .progress-preview :global(:is(th,td)) { padding: 8px 4px; border-bottom: 1px solid var(--line); }
 </style>
 
 <script>
   import '../scripts/draft-privacy';
+  import '../scripts/progress-privacy';
 </script>

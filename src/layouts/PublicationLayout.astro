@@ -8,6 +8,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import { ContactPanel } from '../components/Contact';
 import ContactEffects from '../components/ContactEffects.astro';
+import ProgressRegistry from '../components/ProgressRegistry.astro';
 import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import logo from '../assets/logo-book-code.png';
 import { site, introMeeting } from '../data/site';
@@ -50,6 +51,7 @@ if (article) schemas.push({ '@context': 'https://schema.org', '@type': 'Article'
   </head>
   <body class:list={['publication-page', { 'publication-guide': guide }]}>
     <a class="publication-skip" href="#tresc">Przejdź do treści</a>
+    {(guide || canonical === '/polityka-prywatnosci/') && <ProgressRegistry />}
     <AnalyticsConsent />
     <Header site={{ navigation: site.navigation }} logo={logo.src} home={false} activeSection={activeSection} client:load />
     <main id="tresc" class="container publication-main">

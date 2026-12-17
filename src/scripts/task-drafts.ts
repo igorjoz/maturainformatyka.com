@@ -114,7 +114,7 @@ function createSession(root: HTMLElement, signal: AbortSignal) {
   });
   remove.disabled = true;
   remove.addEventListener('click', () => {
-    if (!confirm('Usunąć kod, odpowiedzi i wynik tego zadania z tej przeglądarki?')) return;
+    if (!confirm('Usunąć kod, odpowiedzi i wynik ze szkicu tego zadania? Historia prób i oznaczenia pozostaną bez zmian.')) return;
     update({ code: undefined, practice: undefined }, true);
     render();
   }, { signal });

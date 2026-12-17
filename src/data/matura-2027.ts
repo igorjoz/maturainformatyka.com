@@ -25,6 +25,6 @@ export const exam2027 = {
  {question:'Czy zaznaczenie całej mapy gwarantuje wysoki wynik?',answer:'Mapa jest narzędziem samooceny. Weryfikuj ją samodzielnym rozwiązywaniem nowych zadań i pełnych arkuszy; zaznaczone tematy nie stanowią prognozy punktów.'},
  {question:'Czy trzeba znać także zakres podstawowy?',answer:'Tak. Przygotowanie do rozszerzenia obejmuje także wcześniejsze umiejętności i zakres podstawowy. Mapa wskazuje odniesienia P (podstawowy) oraz R (rozszerzony).',sourceId:'podstawa'},
  {question:'Czy poprawny wynik wystarczy do zdobycia punktów?',answer:'Zależy to od polecenia i zasad oceniania danego zadania. Gdy wymagany jest algorytm, program lub plik, sam wynik liczbowy może nie spełnić wymagań.',sourceId:'informator'},
- {question:'Gdzie zapisują się moje oznaczenia w tym przewodniku?',answer:'Samoocena umiejętności, wybrana ścieżka nauki i checklista zapisują się tylko w tej przeglądarce. Nie są synchronizowane z innym urządzeniem. Wyczyszczenie danych witryny usuwa te oznaczenia. Ten zapis nie obejmuje wyników rozwiązywania zadań.'},
+ {question:'Gdzie zapisują się moje oznaczenia w tym przewodniku?',answer:'Samoocena umiejętności, wybrana ścieżka nauki i checklista zapisują się tylko w tej przeglądarce. Nie są synchronizowane z innym urządzeniem. Wyczyszczenie danych witryny usuwa te oznaczenia. Postęp obejmuje też próby rozwiązania zadań i oznaczenia do powtórki. Wyniki nie zmieniają Twojej samooceny. Kopię postępu możesz pobrać i przywrócić w sekcji „Twój postęp” w polityce prywatności.'},
  ],
 };
