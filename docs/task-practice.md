@@ -47,7 +47,7 @@ Browser tests cover field placement and accepted answers across interactive task
 
 ## Training paths
 
-Edit `src/data/training.ts` to change the order, explanations, or prompts. Published tasks and their marking criteria are rendered through the same component as the standalone task pages. The build validates the links to tasks, topics, and guide skills. Each training stores its current step, self-assessed completion, and review flags in the browser.
+Edit `src/data/training.ts` to change the order, explanations, or prompts. Published tasks and their marking criteria are rendered through the same component as the standalone task pages. The build validates the links to tasks, topics, and guide skills. Each training stores its current step. Completion and review flags come from [shared task progress](learning-progress.md).
 
 The Python runner loads original task files into a temporary in-memory filesystem and uses the Pyodide standard library. The SQL runner imports the CKE customer and transaction files into a temporary SQLite database. The radar exercise supplies a small example database tailored to the schema in the question. Work through the original CKE criteria for deliverables such as code, queries, and charts.
 

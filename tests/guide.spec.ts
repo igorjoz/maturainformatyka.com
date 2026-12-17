@@ -107,7 +107,7 @@ test('guide text provides concrete exam supplies and describes the guide storage
  await expect(page.locator('#zasady')).not.toContainText('jeśli nie masz PESEL');
  await expect(page.locator('.guide-aids-list')).toContainText('Przybory ścieralne są niedozwolone');
  await expect(page.locator('.guide-aids-list')).toContainText('nie przewidziano osobnego kalkulatora');
- const faq=page.locator('.guide-faq details').last();await faq.locator('summary').click();await expect(faq).toContainText('wybrana ścieżka');await expect(faq).toContainText('nie obejmuje wyników');
+ const faq=page.locator('.guide-faq details').last();await faq.locator('summary').click();await expect(faq).toContainText('wybrana ścieżka');await expect(faq).toContainText('Wyniki nie zmieniają Twojej samooceny');
 });
 
 for(const width of [390,1366]) test(`guide contact celebration runs once at ${width}px`,async({page})=>{

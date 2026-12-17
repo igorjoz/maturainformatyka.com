@@ -1,6 +1,7 @@
 import { onPageLoad } from './page-lifecycle';
 import { mountTrainingEditor } from './training-editor';
-import { doneCount, exerciseIds, isExerciseId, isStepId, progressKey, readProgress, type Mark, type StepId, type TrainingProgress } from './training-progress';
+import { done, exerciseIds, isStepId, registry, type StepId, type Progress } from './training-progress';
+import { watchProgress, changeProgress } from './progress-storage';
 
 export interface TrainingEvent {
   id: string;
@@ -8,29 +9,39 @@ export interface TrainingEvent {
   task: number | null;
 }
 
-function renderTrainingCards() {
+function mountCards(signal: AbortSignal) {
   const cards = document.querySelectorAll<HTMLElement>('[data-training-card]');
-  for (const card of cards) {
-    try {
-      const progress = readProgress(progressKey(card.dataset.trainingCard!));
-      const count = doneCount(progress);
-      if (progress.step === 'przyklad' && !count && !exerciseIds.some(id => progress.tasks[id].review)) continue;
+  if (!cards.length) return;
+  const ids = registry().trainings;
+  watchProgress(signal, (state, warning) => {
+    const notice = document.querySelector<HTMLElement>('[data-training-storage]')!;
+    notice.hidden = !warning;
+    notice.textContent = warning;
+    for (const card of cards) {
+      const slug = card.dataset.trainingCard!;
+      const tasks = ids[slug].map(id => state.tasks[id]);
       const link = card.querySelector<HTMLAnchorElement>('[data-training-card-link]')!;
-      const complete = count === exerciseIds.length;
-      const text = complete ? 'Ukończono' : 'Wznów';
+      const complete = tasks.every(done);
+      const started = tasks.some(Boolean) || !!state.trainings[slug];
+      const text = complete ? 'Ukończono' : started ? 'Wznów' : 'Rozpocznij';
       link.textContent = text;
-      link.setAttribute('aria-label', `${text} · ${card.querySelector('h2')!.textContent}`);
-      const step = complete ? 'podsumowanie' : progress.step;
-      link.setAttribute('href', `${link.pathname}#${step}`);
-    } catch {
-      // The starting links still work when browser storage is unavailable.
+      link.setAttribute('aria-label', (started ? text + ' · ' : 'Rozpocznij trening: ') + card.querySelector('h2')!.textContent);
+      const step = complete ? 'podsumowanie' : state.trainings[slug] ?? exerciseIds[tasks.findIndex(t => !done(t))];
+      link.setAttribute('href', link.pathname + (started ? '#' + step : ''));
+      const reviews = card.querySelector<HTMLElement>('[data-training-reviews]')!;
+      const n = tasks.filter(task => task?.review).length;
+      reviews.hidden = !n;
+      reviews.querySelector('strong')!.textContent = 'Do powtórki: ' + n;
+      for (const a of reviews.querySelectorAll<HTMLElement>('[data-review-task]')) {
+        a.hidden = !state.tasks[a.dataset.reviewTask!]?.review;
+      }
     }
-  }
+  });
 }
 
 function mountTraining(root: HTMLElement, signal: AbortSignal) {
   const slug = root.dataset.training!;
-  const key = progressKey(slug);
+  const ids = registry().trainings[slug];
   const pathname = location.pathname;
   const steps = [...root.querySelectorAll<HTMLElement>('[data-training-step]')];
   const planLinks = [...root.querySelectorAll<HTMLAnchorElement>('.training-plan [data-training-go]')];
@@ -40,44 +51,15 @@ function mountTraining(root: HTMLElement, signal: AbortSignal) {
     const editor = step.querySelector<HTMLElement>('[data-training-editor]');
     return editor ? mountTrainingEditor(editor, signal) : undefined;
   });
-  let storageAvailable = true;
-  let progress = loadProgress();
   const requested = location.hash.slice(1);
-  const initialStep = isStepId(requested) ? requested : progress.step;
+  let initialStep: StepId = isStepId(requested) ? requested : 'przyklad';
   let currentStep: StepId | undefined;
   let started = false;
   let completed = false;
+  let allDone = false;
 
-  function storageFailed() {
-    storageAvailable = false;
-    notice.hidden = false;
-  }
-
-  function loadProgress() {
-    try { return readProgress(key); }
-    catch {
-      storageFailed();
-      return {
-        step: 'przyklad',
-        tasks: {
-          'zadanie-1': { done: false, review: false },
-          'zadanie-2': { done: false, review: false },
-        },
-      } satisfies TrainingProgress;
-    }
-  }
-
-  function updateProgress(update: (state: TrainingProgress) => void) {
-    if (storageAvailable) {
-      try { progress = readProgress(key); }
-      catch { storageFailed(); }
-    }
-    update(progress);
-    if (storageAvailable) {
-      try { localStorage.setItem(key, JSON.stringify(progress)); }
-      catch { storageFailed(); }
-    }
-    renderMarks();
+  function saveStep(step: StepId) {
+    void changeProgress(state => { state.trainings[slug] = step; });
   }
 
   function send(action: TrainingEvent['action'], step: string) {
@@ -94,19 +76,20 @@ function mountTraining(root: HTMLElement, signal: AbortSignal) {
     started = send('start', step);
   }
 
-  function renderMarks() {
-    count.textContent = `Sprawdzone zadania: ${doneCount(progress)} z ${exerciseIds.length}`;
-    for (const id of exerciseIds) {
-      const state = progress.tasks[id];
-      const step = steps.find(section => section.id === id)!;
-      const assessment = step.querySelector<HTMLFieldSetElement>('[data-training-assessment]')!;
-      for (const marker of assessment.querySelectorAll<HTMLInputElement>('[data-training-mark]')) {
-        marker.checked = state[marker.dataset.trainingMark as Mark];
-      }
-      assessment.hidden = false;
+  function renderMarks(progress: Progress, warning: string) {
+    const tasks = ids.map(id => progress.tasks[id]);
+    allDone = tasks.every(done);
+    count.textContent = `Sprawdzone zadania: ${tasks.filter(done).length} z ${tasks.length}`;
+    notice.textContent = warning;
+    notice.hidden = !warning;
+    exerciseIds.forEach((id, i) => {
       const status = root.querySelector<HTMLElement>(`[data-training-summary="${id}"]`)!;
-      status.textContent = [state.done ? 'Sprawdzone' : 'Do zrobienia', state.review ? 'Do powtórki' : ''].filter(Boolean).join(' · ');
+      status.textContent = [done(tasks[i]) ? 'Sprawdzone' : 'Do zrobienia', tasks[i]?.review ? 'Do powtórki' : ''].filter(Boolean).join(' · ');
       status.hidden = false;
+    });
+    if (!currentStep) {
+      initialStep = progress.trainings[slug] ?? 'przyklad';
+      showStep(initialStep, false);
     }
   }
 
@@ -134,7 +117,7 @@ function mountTraining(root: HTMLElement, signal: AbortSignal) {
     const hash = location.hash.slice(1);
     const step = isStepId(hash) ? hash : initialStep;
     if (step === currentStep) return;
-    updateProgress(state => { state.step = step; });
+    saveStep(step);
     showStep(step, true);
   }
 
@@ -148,7 +131,7 @@ function mountTraining(root: HTMLElement, signal: AbortSignal) {
       start(step);
       const hash = `#${step}`;
       if (location.hash !== hash) history.pushState(history.state, '', hash);
-      updateProgress(state => { state.step = step; });
+      saveStep(step);
       showStep(step, true);
     } else if (event.target.closest('summary, [data-editor-run]')) {
       start(currentStep!);
@@ -156,43 +139,34 @@ function mountTraining(root: HTMLElement, signal: AbortSignal) {
   }, { signal });
 
   root.addEventListener('change', event => {
-    if (!(event.target instanceof HTMLInputElement)) return;
-    const mark = event.target.dataset.trainingMark;
+    if (event.target instanceof HTMLInputElement && event.target.dataset.trainingMark) start(currentStep!);
+  }, { signal });
+  root.addEventListener('matura:earned', event => {
+    if (!(event.target instanceof HTMLElement)) return;
     const id = event.target.closest<HTMLElement>('[data-training-step]')?.id;
-    if ((mark !== 'done' && mark !== 'review') || !id || !isExerciseId(id)) return;
-    const checked = event.target.checked;
-    start(id);
-    updateProgress(state => { state.tasks[id][mark] = checked; });
-    if (mark === 'done' && checked && !completed && doneCount(progress) === exerciseIds.length) {
-      completed = send('complete', id);
-    }
+    if (id && allDone && !completed) completed = send('complete', id);
   }, { signal });
 
   root.addEventListener('matura:practice-check', event => {
     if (!(event.target instanceof HTMLElement)) return;
     const id = event.target.closest<HTMLElement>('[data-training-step]')?.id;
-    if (!id || !isExerciseId(id)) return;
+    if (!id) return;
     start(id);
     send('check', id);
   }, { signal });
 
   window.addEventListener('popstate', restoreStep, { signal });
   window.addEventListener('hashchange', restoreStep, { signal });
-  window.addEventListener('storage', event => {
-    if (storageAvailable && (event.key === key || event.key === null)) {
-      progress = loadProgress();
-      renderMarks();
-    }
-  }, { signal });
-
   count.hidden = false;
-  if (isStepId(requested)) updateProgress(state => { state.step = requested; });
-  else renderMarks();
-  showStep(initialStep, isStepId(requested));
+  watchProgress(signal, renderMarks);
+  if (isStepId(requested)) {
+    showStep(requested, true);
+    saveStep(requested);
+  }
 }
 
 onPageLoad(signal => {
-  renderTrainingCards();
+  mountCards(signal);
   const training = document.querySelector<HTMLElement>('[data-training]');
   if (training) mountTraining(training, signal);
 });

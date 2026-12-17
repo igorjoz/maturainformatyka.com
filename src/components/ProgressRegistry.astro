@@ -1,0 +1,13 @@
+---
+import { studySkills, studyPaths } from '../data/study-skills';
+import { exam2027 } from '../data/matura-2027';
+import { trainings } from '../data/training';
+import type { Registry } from '../scripts/training-progress';
+const registry: Registry = {
+  skills: studySkills.map(skill => skill.id),
+  paths: studyPaths.map(path => path.id),
+  checks: exam2027.checklist.map(item => item.id),
+  trainings: Object.fromEntries(trainings.map(training => [training.slug, training.tasks.map(task => task.taskId)])),
+};
+---
+<script type="application/json" data-progress-registry set:html={JSON.stringify(registry).replace(/</g, '\\u003c')} />

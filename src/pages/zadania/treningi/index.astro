@@ -22,10 +22,16 @@ const breadcrumbs = [
         <p class="training-label">{training.label}</p>
         <h2>{training.title}</h2>
         <p>{training.description}</p>
+        <div data-training-reviews hidden>
+          <strong></strong>
+          {training.tasks.map((task, i) => <a class="text-link" data-review-task={task.taskId} href={trainingPath(training) + '#zadanie-' + (i+1)}>Powtórz zadanie {i+1}</a>)}
+        </div>
         <a class="button button-secondary" href={trainingPath(training)} aria-label={`Rozpocznij trening: ${training.title}`} data-training-card-link>Rozpocznij</a>
       </li>
     ))}
   </ul>
+  <p data-training-storage role="status" hidden></p>
+  <p class="training-backup"><a class="text-link" href="/polityka-prywatnosci/#postep">Pobierz lub przywróć postęp →</a></p>
 </ArchiveLayout>
 
 <script>

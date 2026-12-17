@@ -71,6 +71,18 @@ const gradingId = id('odpowiedz-cke');
       </article>
     </form>
     <TaskGrading id={gradingId} answerStatus={officialGrading.data.answerStatus} editorialNote={officialGrading.data.editorialNote} sourceHref={`${grading.path}#page=${task.entry.data.gradingPages[0]}`} sourcePage={task.entry.data.gradingPages[0]}><ReaderContent prefix={prefix('ocenianie')}><GradingContent /></ReaderContent></TaskGrading>
+    <fieldset class="task-progress" data-training-assessment hidden>
+      <legend>Twój postęp</legend>
+      <p data-progress-summary role="status"></p>
+      <div class="task-marks">
+        <label><input type="checkbox" data-training-mark="done" /> Mam sprawdzone z kryteriami CKE</label>
+        <label><input type="checkbox" data-training-mark="review" /> Do powtórki</label>
+        <label hidden><input type="checkbox" data-training-mark="independent" /> Ostatnią próbę rozwiązano samodzielnie</label>
+      </div>
+      <button type="button" class="text-link" data-manual-attempt hidden>Zapisz kolejną próbę ręczną</button>
+      <small data-progress-help></small>
+      <small data-progress-warning role="status"></small>
+    </fieldset>
     <slot />
   </div>
   <slot name="aside" />
@@ -79,6 +91,7 @@ const gradingId = id('odpowiedz-cke');
 
 <script>
   import '../scripts/task-practice';
+  import '../scripts/task-progress';
   import { onPageLoad } from '../scripts/page-lifecycle';
   onPageLoad(signal => {
     const materials = document.querySelectorAll<HTMLDetailsElement>('[data-task-materials]');

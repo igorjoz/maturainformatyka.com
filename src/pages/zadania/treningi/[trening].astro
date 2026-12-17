@@ -68,10 +68,10 @@ const starterQuery = tool === 'sql' ? training.exercises[0].starter : undefined;
           <p class="training-label">{step.label} · {task.year}, zad. {task.number}</p>
           <h2 id={`${step.id}-heading`} tabindex="-1">{task.title}</h2>
           <p class="training-task-tip">{tip}</p>
-          {index === 0 && <details class="training-hints">
+          {index === 0 && <details class="training-hints" data-hint="hint1">
             <summary>Podpowiedź 1</summary>
             <p>{training.hints[0]}</p>
-            <details>
+            <details data-hint="hint2">
               <summary>Podpowiedź 2</summary>
               <p>{training.hints[1]}</p>
             </details>
@@ -79,11 +79,6 @@ const starterQuery = tool === 'sql' ? training.exercises[0].starter : undefined;
           <TaskExercise task={task} allTasks={training.allTasks} instanceId={step.id}>
             {tool !== 'spreadsheet' && <TrainingEditor slot="before-practice" id={step.id} tool={tool} task={task} starter={starter} sqlDataset={sqlDataset} />}
           </TaskExercise>
-          <fieldset class="training-assessment" data-training-assessment hidden>
-            <legend>Po porównaniu rozwiązania z kryteriami CKE</legend>
-            <label><input type="checkbox" data-training-mark="done" /> Mam sprawdzone</label>
-            <label><input type="checkbox" data-training-mark="review" /> Do powtórki</label>
-          </fieldset>
           <a class="button button-primary training-next" href={`#${next.id}`} data-training-go={next.id}>
             {index === 0 ? 'Przejdź do zadania samodzielnego' : 'Przejdź do podsumowania'} <span aria-hidden="true">→</span>
           </a>

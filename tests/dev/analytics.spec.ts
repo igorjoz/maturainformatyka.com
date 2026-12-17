@@ -166,3 +166,28 @@ test('restoring code and answers never sends their contents or counts as a check
   await expect(page.locator('#zadanie-1 [name=kobiety]')).toHaveValue('prywatna odpowiedź');
   expect(JSON.stringify(await events(page))).not.toMatch(/123456789|prywatna odpowiedź|matura_training/);
 });
+
+test('automatic credit completes a training without sharing results, help, declarations or backup data', async ({ page }) => {
+  await page.route(container, route => route.fulfill({ contentType: 'application/javascript', body: '' }));
+  await page.goto('/zadania/treningi/sql-rekordy-bez-pary/#zadanie-2');
+  await page.getByRole('button', { name: 'Zezwól na analitykę' }).click();
+  await page.locator('#zadanie-2 [data-training-mark=done]').check();
+  await page.locator('.training-plan [data-training-go=zadanie-1]').click();
+  await page.locator('[data-hint=hint1] > summary').click();
+  await page.locator('[name=kobiety]').fill('689');
+  await page.locator('[name=mezczyzni]').fill('651');
+  await page.locator('#zadanie-1 .practice-submit').click();
+  await page.locator('#zadanie-1 [data-training-mark=independent]').check();
+  await page.locator('#zadanie-1 [data-training-mark=review]').check();
+  const measured = (await events(page)).filter(e => e.event === 'matura_training');
+  expect(measured.map(e => e.training_action)).toEqual(['start', 'check', 'complete']);
+  expect(JSON.stringify(measured)).not.toMatch(/689|651|hint1|independent|review|attempts|correct/);
+  await page.goto('/polityka-prywatnosci/#postep');
+  const before = await events(page);
+  const download = page.waitForEvent('download');
+  await page.locator('[data-progress-export]').click();
+  await page.locator('[data-progress-import]').setInputFiles(await (await download).path());
+  await page.locator('[data-progress-confirm]').click();
+  await expect(page.locator('[data-progress-message]')).toContainText('Przywrócono');
+  expect(await events(page)).toEqual(before);
+});

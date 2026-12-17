@@ -24,3 +24,14 @@
 .guide-expand{transition:transform .32s cubic-bezier(.22,1,.36,1),color .2s ease;transform-origin:center}
 .guide-skill[data-collapsing] .guide-expand{transform:rotate(0deg)}
 @media(prefers-reduced-motion:reduce){.guide-skill>summary,.guide-expand{transition:none}}
+
+.guide-reviews:not([hidden]) { display: grid; gap: 6px; padding: 0 4px 16px; font-size: .85rem; }
+.guide-reviews strong { color: #714020; }
+.guide-reviews a { width: fit-content; text-decoration: underline; text-underline-offset: 3px; padding-block: 4px; }
+.guide-backup { margin-top: 12px; font-size: .85rem; }
+@media screen {
+  .guide-progress-panel p { color: #e2ebe6; max-width: none; font-size: .85rem; }
+  .guide-progress-panel > div:last-child { display: grid; align-content: center; justify-items: start; gap: 6px; }
+  .guide-progress-panel .guide-reset { font-size: .825rem; text-align: left; min-height: 44px; line-height: 1.5; }
+  .guide-progress-panel .guide-backup { margin: 0; color: white; }
+}

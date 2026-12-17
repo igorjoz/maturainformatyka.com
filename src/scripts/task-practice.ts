@@ -143,7 +143,6 @@ function mountPractice(exercise: HTMLElement, signal: AbortSignal) {
         lastSignature = signature;
         stopEffects();
         const result = checkPractice(practice, answers);
-        if (!restoring) form.dispatchEvent(new Event('matura:practice-check', { bubbles: true }));
         for (const field of fields) {
           const state = result.fields[field.id];
           const mount = mounts.get(field.id)!;
@@ -164,6 +163,9 @@ function mountPractice(exercise: HTMLElement, signal: AbortSignal) {
           incomplete ? `Uzupełnij zaznaczone pola i sprawdź ich format. Poprawne odpowiedzi: ${count} z ${fields.length}.` :
           `✕ Jeszcze nie wszystko się zgadza. Poprawne odpowiedzi: ${count} z ${fields.length}. Popraw zaznaczone pola i spróbuj ponownie.`;
         if (restoring) return;
+        form.dispatchEvent(new CustomEvent('matura:practice-check', {
+          bubbles: true, detail: incomplete ? null : { count, total: fields.length, correct: result.correct },
+        }));
         lastCheck = { signature: fingerprint(signature), count, total: fields.length, correct: result.correct };
         save(true);
         if (result.correct && animate) celebrate();
@@ -222,7 +224,7 @@ function mountPractice(exercise: HTMLElement, signal: AbortSignal) {
         // The native reset would also erase the nested training editor.
         event.preventDefault();
         if ((lastCheck || Object.values(readAnswers()).some(Boolean)) &&
-            !confirm('Wyczyścić odpowiedzi i ostatni wynik? Kod pozostanie bez zmian.')) return;
+            !confirm('Wyczyścić odpowiedzi i wynik w szkicu? Kod i historia prób pozostaną bez zmian.')) return;
         stopEffects();
         lastSignature = '';
         lastCheck = undefined;
