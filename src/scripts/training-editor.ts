@@ -1,3 +1,4 @@
+import { taskDraft } from './task-drafts';
 import type { EditorReply, EditorRequest } from './training-runtime';
 import type { mountCodeEditor } from './training-code-editor';
 
@@ -26,11 +27,11 @@ function resultTable(columns: string[], rows: string[][]) {
 }
 
 export function mountTrainingEditor(editor: HTMLElement, signal: AbortSignal) {
-  if (!('Worker' in window) || !('WebAssembly' in window)) {
+  const canRun = 'Worker' in window && 'WebAssembly' in window;
+  if (!canRun) {
     const notice = document.createElement('p');
     notice.textContent = unavailable;
     editor.after(notice);
-    return;
   }
 
   const code = editor.querySelector<HTMLTextAreaElement>('[data-editor-code]')!;
@@ -38,7 +39,8 @@ export function mountTrainingEditor(editor: HTMLElement, signal: AbortSignal) {
   const stop = editor.querySelector<HTMLButtonElement>('[data-editor-stop]')!;
   const status = editor.querySelector<HTMLElement>('[data-editor-status]')!;
   const output = editor.querySelector<HTMLElement>('[data-editor-output]')!;
-  const tool = editor.dataset.trainingEditor;
+  run.disabled = !canRun;
+  const tool = editor.dataset.trainingEditor === 'sql' ? 'sql' : 'python';
   const files: EditorRequest['files'] = JSON.parse(editor.dataset.editorFiles ?? '[]');
   const dataset = editor.dataset.sqlDataset as EditorRequest['dataset'];
   let codeEditor: ReturnType<typeof mountCodeEditor> | undefined;
@@ -47,7 +49,42 @@ export function mountTrainingEditor(editor: HTMLElement, signal: AbortSignal) {
   let timer: ReturnType<typeof setTimeout>;
   let running = false;
 
+  const draft = taskDraft(editor, signal);
+  const starter = code.value;
+  const read = () => codeEditor?.read() ?? code.value;
+  function edit(source: string) {
+    code.value = source;
+    draft.update({ code: source === starter ? undefined : { tool, source } });
+  }
+  function restore(source: string) {
+    cancel();
+    output.hidden = true;
+    output.replaceChildren();
+    status.textContent = '';
+    code.value = source;
+    codeEditor?.replace(source);
+  }
+  draft.subscribe(({ code: saved }) => {
+    const source = saved?.tool === tool ? saved.source : starter;
+    if (source !== read() || !saved) restore(source);
+  });
+  code.addEventListener('input', () => edit(code.value), { signal });
+  editor.querySelector('[data-code-restore]')!.addEventListener('click', () => {
+    if (!confirm('Przywrócić kod początkowy? Własne zmiany w kodzie zostaną usunięte.')) return;
+    restore(starter);
+    draft.update({ code: undefined }, true);
+  }, { signal });
+  editor.querySelector('[data-code-download]')!.addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([read()], { type: 'text/plain;charset=utf-8' }));
+    link.download = editor.closest<HTMLElement>('[data-task-exercise]')!.dataset.taskId + (tool === 'sql' ? '.sql' : '.py');
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }, { signal });
+
   async function enhance() {
+    await draft.ready;
+    if (signal.aborted) return;
     const [{ mountCodeEditor }, language] = await Promise.all([
       import('./training-code-editor'),
       tool === 'sql'
@@ -56,7 +93,7 @@ export function mountTrainingEditor(editor: HTMLElement, signal: AbortSignal) {
     ]);
 
     function mount() {
-      if (!signal.aborted) codeEditor = mountCodeEditor(editor, code, language, signal);
+      if (!signal.aborted) codeEditor = mountCodeEditor(editor, code, language, signal, edit);
     }
 
     if (signal.aborted) return;

@@ -3,40 +3,41 @@ import { defaultHighlightStyle, indentUnit, syntaxHighlighting } from '@codemirr
 import { EditorState, type Extension } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 
-export function mountCodeEditor(editor: HTMLElement, textarea: HTMLTextAreaElement, language: Extension, signal: AbortSignal) {
+export function mountCodeEditor(editor: HTMLElement, textarea: HTMLTextAreaElement, language: Extension, signal: AbortSignal, onEdit: (text: string) => void) {
   const surface = editor.querySelector<HTMLElement>('[data-editor-surface]')!;
   const label = textarea.labels![0];
   const help = editor.querySelector<HTMLElement>('[data-editor-help]')!;
   const toolbar = editor.querySelector<HTMLElement>('[data-editor-indent]')!;
   const increase = toolbar.querySelector<HTMLButtonElement>('[data-editor-indent-more]')!;
   const decrease = toolbar.querySelector<HTMLButtonElement>('[data-editor-indent-less]')!;
-  const view = new EditorView({
-    parent: surface,
-    doc: textarea.value,
-    extensions: [
-      language,
-      syntaxHighlighting(defaultHighlightStyle),
-      EditorState.tabSize.of(4),
-      indentUnit.of('    '),
-      history(),
-      keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap]),
-      EditorView.domEventObservers({
-        keydown(event, view) {
-          // Escape can also be handled by the keymap when it clears a selection.
-          if (event.key === 'Escape') view.setTabFocusMode(2000);
-        },
-      }),
-      EditorState.changeFilter.of(change => change.newDoc.length <= textarea.maxLength),
-      EditorView.contentAttributes.of({
-        'aria-labelledby': label.id,
-        'aria-describedby': help.id,
-        spellcheck: 'false',
-        autocapitalize: 'off',
-        autocomplete: 'off',
-        autocorrect: 'off',
-      }),
-    ],
-  });
+  let restoring = false;
+  const extensions: Extension[] = [
+    language,
+    EditorView.updateListener.of(update => {
+      if (update.docChanged && !restoring) onEdit(update.state.doc.toString());
+    }),
+    syntaxHighlighting(defaultHighlightStyle),
+    EditorState.tabSize.of(4),
+    indentUnit.of('    '),
+    history(),
+    keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap]),
+    EditorView.domEventObservers({
+      keydown(event, view) {
+        // Escape can also be handled by the keymap when it clears a selection.
+        if (event.key === 'Escape') view.setTabFocusMode(2000);
+      },
+    }),
+    EditorState.changeFilter.of(change => change.newDoc.length <= textarea.maxLength),
+    EditorView.contentAttributes.of({
+      'aria-labelledby': label.id,
+      'aria-describedby': help.id,
+      spellcheck: 'false',
+      autocapitalize: 'off',
+      autocomplete: 'off',
+      autocorrect: 'off',
+    }),
+  ];
+  const view = new EditorView({ parent: surface, doc: textarea.value, extensions });
 
   label.addEventListener('click', event => {
     event.preventDefault();
@@ -61,6 +62,13 @@ export function mountCodeEditor(editor: HTMLElement, textarea: HTMLTextAreaEleme
   return {
     read: () => view.state.doc.toString(),
     focus: () => view.focus(),
+    replace(source: string) {
+      if (source === view.state.doc.toString()) return;
+      restoring = true;
+      try {
+        view.setState(EditorState.create({ doc: source, extensions }));
+      } finally { restoring = false; }
+    },
     destroy: () => view.destroy(),
   };
 }

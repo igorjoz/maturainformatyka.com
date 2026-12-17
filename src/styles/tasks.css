@@ -166,3 +166,19 @@ div.practice-field { margin-block:16px; }
 
 .task-training-link { margin-top: 12px; }
 .catalog-intro > p { margin-top: 12px; }
+
+.draft-panel { margin-top:16px; border-top:1px solid var(--line); padding-top:8px; }
+.draft-bar, .draft-tools { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; }
+.draft-bar { justify-content:space-between; flex-wrap:nowrap; }
+.draft-bar [data-draft-status] { flex:1; }
+.draft-bar button { flex-shrink:0; }
+.draft-panel, .draft-tools { font:550 .8125rem/1.5 var(--font); color:var(--muted); }
+.draft-panel small { font-size:inherit; }
+.draft-panel button, .draft-tools button {
+  min-height:44px; padding:6px 0; border:0; background:none; color:var(--ink);
+  text-decoration:underline; text-underline-offset:4px; cursor:pointer; font:inherit;
+}
+.draft-panel button:disabled { color:var(--muted); cursor:default; text-decoration:none; }
+.draft-panel [data-error=true], .draft-panel [data-draft-delete]:enabled { color:#92352c; }
+.draft-panel [data-draft-conflict] button { margin-right:12px; }
+.draft-panel a { text-decoration:underline; }

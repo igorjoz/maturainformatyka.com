@@ -113,6 +113,7 @@ function mountTraining(root: HTMLElement, signal: AbortSignal) {
   function showStep(id: StepId, moveFocus: boolean) {
     currentStep = id;
     for (const [index, section] of steps.entries()) {
+      if (!section.hidden && section.id !== id) section.querySelector('[data-task-exercise]')?.dispatchEvent(new Event('draft:flush'));
       section.hidden = section.id !== id;
       if (section.hidden) editors[index]?.cancel();
       else editors[index]?.show();

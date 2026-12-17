@@ -33,6 +33,10 @@ const files = task.entry.data.dataFiles.map(name => ({
     <button class="button" type="button" data-editor-run>Uruchom</button>
     <button class="button" type="button" data-editor-stop disabled>Przerwij</button>
   </div>
+  <div class="draft-tools">
+    <button type="button" data-code-download>Pobierz kod</button>
+    <button type="button" data-code-restore>Przywróć kod początkowy</button>
+  </div>
   <p data-editor-status role="status"></p>
   <div class="training-editor-output" data-editor-output hidden></div>
 </section>

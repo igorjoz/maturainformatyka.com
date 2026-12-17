@@ -63,6 +63,7 @@ test('empty, wrong, retry, reveal, reset and reduced motion work without leaking
   await page.getByRole('button',{name:'Pokaż odpowiedź',exact:true}).click();
   await expect(page.locator('.task-grading')).toHaveAttribute('open');
   await expect(page.locator('input[value="D"]')).toBeChecked();
+  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button',{name:'Od nowa'}).click();
   await expect(page.locator('input:checked')).toHaveCount(0);
   await expect(page.locator('.task-grading')).not.toHaveAttribute('open');
